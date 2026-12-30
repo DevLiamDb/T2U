@@ -112,7 +112,7 @@
 | A folder with an `index.html` | the folder |
 | A Vite, Webpack or React project, already built | the folder: T2U takes the page in `dist/`, `build/` or `out/` |
 | The same, not built yet | the folder and `--build`: T2U runs the project's own `npm install` and `npm run build` first |
-| A single `.js` file | the file. It must create its own scene, camera and renderer, and import nothing but `three` |
+| A single `.js` file | the file. It must create its own scene, camera and renderer, and import only `three` and its addons (`OrbitControls`, loaders...) |
 | A page that needs its own server | start the server, then its address: `http://localhost:5173/` |
 
 ```bash

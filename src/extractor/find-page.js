@@ -47,7 +47,7 @@ function fromFolder(dir, build) {
     const built = BUILD_FOLDERS.map((f) => path.join(dir, f, 'index.html')).find(isFile);
     if (built) {
       const when = fs.statSync(built).mtime.toLocaleString();
-      return { page: built, note: `Using ${path.relative(dir, built)}, built on ${when}. Changed the code since? Add --build` };
+      return { page: built, note: `Using ${path.relative(dir, built)}, built on ${when}.${build ? '' : ' Changed the code since? Add --build'}` };
     }
     if (build) throw new Error(`The build left no index.html in ${BUILD_FOLDERS.join('/, ')}/: give the path of the page it made`);
   }

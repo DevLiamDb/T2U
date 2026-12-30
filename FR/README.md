@@ -112,7 +112,7 @@
 | Un dossier avec un `index.html` | le dossier |
 | Un projet Vite, Webpack ou React déjà compilé | le dossier : T2U prend la page dans `dist/`, `build/` ou `out/` |
 | Le même, pas encore compilé | le dossier et `--build` : T2U lance d'abord les commandes `npm install` et `npm run build` du projet |
-| Un seul fichier `.js` | le fichier. Il doit créer lui-même sa scène, sa caméra et son renderer, et n'importer que `three` |
+| Un seul fichier `.js` | le fichier. Il doit créer lui-même sa scène, sa caméra et son renderer, et n'importer que `three` et ses modules (`OrbitControls`, loaders...) |
 | Une page qui a besoin de son propre serveur | lancez le serveur, puis donnez son adresse : `http://localhost:5173/` |
 
 ```bash
