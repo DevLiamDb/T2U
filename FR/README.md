@@ -27,6 +27,8 @@
 
 <p>
   <a href="#start">Démarrer</a> •
+  <a href="GUIDE.md">Guide</a> •
+  <a href="#ai">Avec une IA</a> •
   <a href="#export">Exporter</a> •
   <a href="#import">Importer</a> •
   <a href="#drone">Drone</a> •
@@ -63,6 +65,8 @@
 <a id="start"></a>
 ## 🚀 Démarrer en 4 étapes
 
+Vous préférez laisser une IA le faire ? [Collez un message](#ai). Vous débutez ? Le [guide pas à pas](GUIDE.md) explique chaque clic.
+
 1. Installez T2U. Il faut [Node.js 20+](https://nodejs.org/) et Chrome ou Edge.
 
    ```bash
@@ -71,7 +75,12 @@
    npm install
    ```
 
-2. Dans votre projet **Unity 6 URP**, ouvrez *Window → Package Manager*, installez **`com.unity.cloud.gltfast`**, puis cliquez sur **`+` → Add package from disk...** et choisissez `unity-package/com.three2unity.importer/package.json`.
+2. Dans votre projet **Unity 6 URP**, ouvrez *Window → Package Manager*, cliquez sur **`+` → Install package from git URL...** et collez la ligne ci-dessous. glTFast vient avec.
+
+   ```
+   https://github.com/DevLiamDb/T2U.git?path=/unity-package/com.three2unity.importer
+   ```
+
 3. Exportez votre projet Three.js. Donnez son dossier à T2U :
 
    ```bash
@@ -93,12 +102,40 @@
 | **[Playwright](https://playwright.dev/)** (`playwright-core`) | Pilote ce navigateur (installé via `npm install`) | Oui |
 | **[Three.js](https://threejs.org/)** `r113` à `r186` | Version utilisée par votre page, en WebGL (pas WebGPU), voir [les versions de Three.js](../docs/COMPATIBILITY.md#threejs-versions) | Oui |
 | **[Unity 6 (URP)](https://unity.com/)** | Moteur cible (testé sur `6000.3.31f1` (LTS) et `6000.6.11f1` avec DX12, minimum `6000.0`, voir [les versions de Unity](../docs/COMPATIBILITY.md#unity-versions)). Réglez le renderer URP sur **Forward+** pour les scènes avec beaucoup de lampes : T2U ne change pas ce réglage | Oui |
-| **[`com.unity.cloud.gltfast`](https://github.com/atteneder/glTFast)** | Importateur glTF 2.0 officiel Unity (via Unity Package Manager) | Oui |
+| **[`com.unity.cloud.gltfast`](https://github.com/atteneder/glTFast)** | Importateur glTF 2.0 officiel Unity (installé avec le package T2U) | Oui |
 | **[Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/)** | `fxc` et `dxc`, pour tester les shaders avant d'ouvrir Unity (Windows seulement) | Optionnel |
 
 `node ./bin/three2unity.js doctor` vous dit ce qui manque sur votre PC.
 
 </details>
+
+---
+
+<a id="ai"></a>
+## 🤝 Tout seul, ou avec une IA
+
+T2U est fait d'abord pour les projets personnels, quelle que soit votre façon de travailler. La map est la même, et T2U lui-même n'appelle jamais d'IA.
+
+| | Tout seul | Avec une IA |
+|---|---|---|
+| **Vous faites** | les 4 étapes ci-dessus | coller un message |
+| **T2U fait** | la conversion | la même conversion, lancée par l'assistant |
+| **L'intérêt** | rien à coder, pas de compte, pas de clé | l'assistant lance un outil au lieu de réécrire les shaders et de placer les objets à la main : moins de temps, moins de tokens |
+| **Ensuite, pour le jeu** | vous écrivez le C# | il lit `ai-handoff.md`, le résumé que T2U fait de la scène, et écrit le C# avec vous |
+
+Avec un assistant capable de lancer des commandes (Claude Code, Codex, Cursor...), collez ceci avec vos deux dossiers :
+
+```text
+Utilise T2U pour mettre ma map Three.js dans mon projet Unity.
+Clone https://github.com/DevLiamDb/T2U et suis son fichier AGENTS.md.
+
+Mon projet Three.js : C:/chemin/vers/mon-projet
+Mon projet Unity 6 URP : C:/chemin/vers/mon-projet-unity
+
+Ne modifie pas mon projet Three.js. À la fin, dis-moi ce que T2U n'a pas pu garder.
+```
+
+T2U n'envoie rien en ligne, mais votre assistant peut envoyer ce qu'il lit à son fournisseur. Avec ou sans IA, la [licence](#license) est la même : gratuit tant que le projet ne rapporte pas d'argent.
 
 ---
 
@@ -351,7 +388,8 @@ T2U/
 │   ├── coastal-town/               ← Démo légère de démarrage (`npm run export:demo`)
 │   ├── t2u-master-torture/         ← Arène unifiée 12 districts (Master Torture)
 │   └── torture/                    ← Une page par famille : lumière et brouillard (3), ciels (3), textures, animations ; `real-games.html` : ce que font les jeux publiés
-├── docs/                           ← Guide (EN, FR), ligne de commande, compatibilité
+├── AGENTS.md                       ← Ce que suit une IA pour utiliser T2U
+├── docs/                           ← Guide, fonctionnement, ligne de commande, compatibilité
 ├── tests/                          ← `npm test`
 └── assets/                         ← Logo, badges de dépendances, GIF hero & comparatifs
 ```
@@ -405,6 +443,8 @@ Pas avec la licence gratuite. Tout usage monétisé demande une licence commerci
 
 ## 📖 Documentation
 
+- [Guide pas à pas](GUIDE.md)
+- [Instructions pour les IA](../AGENTS.md) (en anglais)
 - [Comment ça marche](../docs/COMMENT_CA_MARCHE.md)
 - [Référence de la ligne de commande](../docs/CLI.md)
 - [Matrice de compatibilité](../docs/COMPATIBILITY.md)
@@ -413,6 +453,7 @@ Pas avec la licence gratuite. Tout usage monétisé demande une licence commerci
 - [Sécurité](../SECURITY.md)
 - [Crédits et mentions](../CREDITS.md)
 
+<a id="license"></a>
 ## 📄 Licence
 
 T2U est publié sous la **Licence T2U Usage Personnel & Non Monétisé v1.0**. Le code peut être lu, mais ce n'est pas une licence open source.

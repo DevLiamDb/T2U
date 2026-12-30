@@ -4,7 +4,9 @@
 
 </div>
 
-# Comment fonctionne T2U — Guide simple et complet
+# Comment fonctionne T2U
+
+> Tu veux juste l'utiliser ? Suis le [guide pas à pas](../FR/GUIDE.md).
 
 Ce document explique simplement **ce qu'est T2U**, **comment il fonctionne sous le capot** (que tu aies le code source du projet Three.js ou non), et **les techniques uniques** qui le différencient d'un simple export `.glb`.
 

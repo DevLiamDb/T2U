@@ -27,6 +27,8 @@
 
 <p>
   <a href="#start">Start</a> •
+  <a href="docs/GUIDE.md">Guide</a> •
+  <a href="#ai">With an AI</a> •
   <a href="#export">Export</a> •
   <a href="#import">Import</a> •
   <a href="#drone">Drone</a> •
@@ -63,6 +65,8 @@
 <a id="start"></a>
 ## 🚀 Start in 4 steps
 
+Prefer to let an AI assistant do it? [Paste one message](#ai). New to this? The [step-by-step guide](docs/GUIDE.md) explains every click.
+
 1. Install T2U. You need [Node.js 20+](https://nodejs.org/) and Chrome or Edge.
 
    ```bash
@@ -71,7 +75,12 @@
    npm install
    ```
 
-2. In your **Unity 6 URP** project, open *Window → Package Manager*, install **`com.unity.cloud.gltfast`**, then click **`+` → Add package from disk...** and choose `unity-package/com.three2unity.importer/package.json`.
+2. In your **Unity 6 URP** project, open *Window → Package Manager*, click **`+` → Install package from git URL...** and paste the line below. glTFast comes with it.
+
+   ```
+   https://github.com/DevLiamDb/T2U.git?path=/unity-package/com.three2unity.importer
+   ```
+
 3. Export your Three.js project. Give T2U its folder:
 
    ```bash
@@ -93,12 +102,40 @@
 | **[Playwright](https://playwright.dev/)** (`playwright-core`) | Drives that browser (installed via `npm install`) | Yes |
 | **[Three.js](https://threejs.org/)** `r113` to `r186` | Version used by your page, drawn with WebGL (not WebGPU), see [Three.js versions](docs/COMPATIBILITY.md#threejs-versions) | Yes |
 | **[Unity 6 (URP)](https://unity.com/)** | Target engine (tested on `6000.3.31f1` (LTS) and `6000.6.11f1` with DX12, minimum `6000.0`, see [Unity versions](docs/COMPATIBILITY.md#unity-versions)). Set the URP renderer to **Forward+** for scenes with many lamps: T2U does not change this setting | Yes |
-| **[`com.unity.cloud.gltfast`](https://github.com/atteneder/glTFast)** | Official Unity glTF 2.0 importer (installed via Unity Package Manager) | Yes |
+| **[`com.unity.cloud.gltfast`](https://github.com/atteneder/glTFast)** | Official Unity glTF 2.0 importer (installed with the T2U package) | Yes |
 | **[Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/)** | `fxc` and `dxc`, to test the shaders before opening Unity (Windows only) | Optional |
 
 `node ./bin/three2unity.js doctor` tells you what is missing on your PC.
 
 </details>
+
+---
+
+<a id="ai"></a>
+## 🤝 On your own, or with an AI assistant
+
+T2U is made first for personal projects, whichever way you work. The map is the same, and T2U itself never calls an AI.
+
+| | On your own | With an AI assistant |
+|---|---|---|
+| **You do** | the 4 steps above | paste one message |
+| **T2U does** | the conversion | the same conversion, run by the assistant |
+| **Why it helps** | nothing to code, no account, no key | the assistant runs a tool instead of rewriting shaders and placing objects by hand: less time, fewer tokens |
+| **Then, for the game** | you write the C# | it reads `ai-handoff.md`, the summary T2U makes of the scene, and writes the C# with you |
+
+With an assistant that can run commands (Claude Code, Codex, Cursor...), paste this with your two folders:
+
+```text
+Use T2U to bring my Three.js map into my Unity project.
+Clone https://github.com/DevLiamDb/T2U and follow its AGENTS.md.
+
+My Three.js project: C:/path/to/my-project
+My Unity 6 URP project: C:/path/to/my-unity-project
+
+Do not change my Three.js project. When you are done, tell me what T2U could not keep.
+```
+
+T2U sends nothing online, but your assistant may send what it reads to its provider. With or without an AI, the [license](#license) is the same: free as long as the project earns no money.
 
 ---
 
@@ -351,7 +388,8 @@ T2U/
 │   ├── coastal-town/               ← Lightweight starter demo (`npm run export:demo`)
 │   ├── t2u-master-torture/         ← Unified 12-district Master Torture Arena
 │   └── torture/                    ← One page per family: light and fog (3), skies (3), textures, animation; `real-games.html`: what published games do
-├── docs/                           ← Guide (EN, FR), command line, compatibility
+├── AGENTS.md                       ← What an AI assistant follows to use T2U
+├── docs/                           ← Guide (EN, FR), how it works, command line, compatibility
 ├── tests/                          ← `npm test`
 └── assets/                         ← Logo, dependency badges, hero GIF & comparisons
 ```
@@ -405,6 +443,8 @@ Not with the free license. Any monetized use needs a commercial license.
 
 ## 📖 Documentation
 
+- [Step-by-step guide](docs/GUIDE.md)
+- [Instructions for AI assistants](AGENTS.md)
 - [How T2U works](docs/HOW_IT_WORKS.md)
 - [Command line reference](docs/CLI.md)
 - [Compatibility matrix](docs/COMPATIBILITY.md)
@@ -413,6 +453,7 @@ Not with the free license. Any monetized use needs a commercial license.
 - [Security policy](SECURITY.md)
 - [Credits and notices](CREDITS.md)
 
+<a id="license"></a>
 ## 📄 License
 
 T2U is released under the **T2U Personal & Non-Monetized Use License v1.0**. The code can be read, but this is not an open-source license.

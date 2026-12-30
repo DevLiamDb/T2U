@@ -30,6 +30,7 @@ All notable changes to **T2U (Three.js to Unity 6 URP)** are documented in this 
 - **Effects are hidden after import.** Flames, smoke, sparks and spells that JavaScript animates used to hang in the air. They are listed in `manifest.effects`, kept in the scene and turned back on in the import window. Any other object can be added to the `T2UEffects` list on the map.
 - **Export from an address**: `three2unity export http://localhost:5173/` for pages that only work with their own server. Addresses outside this computer need `--allow-network`.
 - **The export says what it could not keep**: pictures it cannot read, effects it leaves out, points or instances over the limit. The list is also in `manifest.warnings` and in Unity's Console.
+- **[Step-by-step guide](docs/GUIDE.md)**, on your own or with an AI assistant, and [`AGENTS.md`](AGENTS.md) for the assistant. The Unity package now installs from a git URL, glTFast included.
 - **Give the project folder**: `export` finds the page itself, built or not, and `--build` builds the project first. A single `.js` file also works when it creates its own scene.
 - **Works without a graphics card**: when the browser refuses WebGL (virtual machines, servers), the page is drawn by the processor, with a warning. It is slower.
 - **Clear errors** when a page has to be built first (Vite, Webpack, React) or needs `--allow-network`, in a few seconds instead of a 90-second timeout.
