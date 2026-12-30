@@ -35,6 +35,8 @@ Anything the export could not keep is listed at the end, in `warnings` of `manif
 
 **A page that does not start.** T2U says why when it knows: the project has to be built first, or the page needs `--allow-network`. Set the `T2U_DEBUG` variable to `1` to get the full stack trace of an error.
 
+**No graphics card.** When the browser refuses WebGL, T2U opens it again and lets the processor draw the page, with a warning. The export is slower, and a heavy page may lower its own quality.
+
 ## `verify`
 
 Checks the files, the manifest and the shaders. On Windows, shaders are compiled with FXC when the Windows SDK is installed.

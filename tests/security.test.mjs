@@ -9,8 +9,17 @@ import zlib from 'node:zlib';
 import { startStaticServer, resolveContainedFile } from '../src/extractor/static-server.js';
 import { resolveSafeOutputPath, safeWriteInside, assertSafeOutDir } from '../src/extractor/extract.js';
 import { compileThreeShaderToURP } from '../src/shaders/compile-urp.js';
+import { compileShaderWithDxc, compileShaderWithFxc, findLocalDxc, findLocalFxc } from '../src/qa/watchdog.mjs';
 import { decodePng, generateHtmlReport, runVisualAutoScan } from '../src/qa/visual-scanner.mjs';
 import { generateAiHandoff } from '../src/handoff/generate-handoff.js';
+
+/** An unsafe #include is refused before the compiler starts, so any program can stand in for one that is not installed. */
+function assertIncludeRefused(shader, label) {
+  for (const [compile, tool] of [[compileShaderWithFxc, findLocalFxc()], [compileShaderWithDxc, findLocalDxc()]]) {
+    const { issues } = compile(shader, label, tool ?? process.execPath);
+    assert.ok(issues.some((i) => i.code === 'UNSAFE_HLSL_INCLUDE'), `${compile.name} must refuse ${label}: ${JSON.stringify(issues)}`);
+  }
+}
 
 function rawHttpGet(port, rawPath, hostHeader) {
   return new Promise((resolve, reject) => {
@@ -264,7 +273,7 @@ test('Security C-1 / H-1 / M-4 / M-6: Unity package security invariants stay enf
   assert.ok(droneCs.includes('Refusing to delete a linked folder'), 'the drone must not empty a folder through a link');
 });
 
-test('Security Audit v1.0.0: blocks ENDHLSL ident breakout, #include <toString> proto lookup, null GLSL, auditBundleDeep traversal & FXC/DXC #include escape', async () => {
+test('Security Audit v1.0.0: blocks ENDHLSL ident breakout, #include <toString> proto lookup, null GLSL, auditBundleDeep traversal & FXC/DXC #include escape', async (t) => {
   const { auditBundleDeep } = await import('../src/qa/watchdog.mjs');
 
   // 1. ENDHLSL uniform/varying breakout + #include <toString> prototype lookup
@@ -295,11 +304,8 @@ test('Security Audit v1.0.0: blocks ENDHLSL ident breakout, #include <toString> 
   try {
     const evilShaderDir = path.join(tmpDir, 'unity-shaders');
     await fs.mkdir(evilShaderDir, { recursive: true });
-    await fs.writeFile(
-      path.join(evilShaderDir, 'evil.shader'),
-      `Shader "Three2Unity/Evil" {\nSubShader {\nPass {\nHLSLPROGRAM\n#pragma vertex vert\n#pragma fragment frag\n#include "C:/Windows/win.ini"\nfloat4 vert(float4 p : POSITION) : SV_POSITION { return p; }\nhalf4 frag() : SV_Target { return 1; }\nENDHLSL\n}\n}\n}`,
-      'utf8'
-    );
+    const evilShader = `Shader "Three2Unity/Evil" {\nSubShader {\nPass {\nHLSLPROGRAM\n#pragma vertex vert\n#pragma fragment frag\n#include "C:/Windows/win.ini"\nfloat4 vert(float4 p : POSITION) : SV_POSITION { return p; }\nhalf4 frag() : SV_Target { return 1; }\nENDHLSL\n}\n}\n}`;
+    await fs.writeFile(path.join(evilShaderDir, 'evil.shader'), evilShader, 'utf8');
     await fs.writeFile(
       path.join(tmpDir, 'manifest.json'),
       JSON.stringify({
@@ -315,15 +321,15 @@ test('Security Audit v1.0.0: blocks ENDHLSL ident breakout, #include <toString> 
     const report = await auditBundleDeep(tmpDir, { useFxc: true, useDxc: true });
     const codes = report.issues.map((i) => i.code);
     assert.ok(codes.includes('UNSAFE_BUNDLE_PATH'), 'auditBundleDeep must block traversal/absolute paths in manifest');
-    assert.ok(codes.includes('UNSAFE_HLSL_INCLUDE'), 'FXC/DXC runner must block non-Unity #include directives');
+    assertIncludeRefused(evilShader, 'evil.shader');
+    if (findLocalFxc() || findLocalDxc()) assert.ok(codes.includes('UNSAFE_HLSL_INCLUDE'), 'auditBundleDeep must report non-Unity #include directives');
+    else t.diagnostic('no FXC/DXC on this machine: auditBundleDeep did not compile the shader');
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
 });
 
 test('2-Agent Audit Hardening: blocks macro/angle-bracket/line-continuation #include bypasses & verifies drone report CSP/busy invariants', async () => {
-  const { auditBundleDeep } = await import('../src/qa/watchdog.mjs');
-
   // 1. Macro & line-continuation #include must be stripped by compile-urp.js
   const macroVert = `#define F "C:/Windows/win.ini"\n#include F\n#include \\\n"C:/Windows/continued.ini"\nvoid main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
   const macroRes = compileThreeShaderToURP({ name: 'MacroIncludeTest', type: 'ShaderMaterial', uniforms: {}, defines: { EVIL: 'endhlsl' } }, macroVert, 'void main() { gl_FragColor = vec4(1.0); }');
@@ -338,34 +344,10 @@ test('2-Agent Audit Hardening: blocks macro/angle-bracket/line-continuation #inc
     '#define EVIL "C:/Windows/win.ini"\n#include EVIL',
     '#include \\\n"C:/Windows/win.ini"',
   ];
-  for (let idx = 0; idx < payloads.length; idx++) {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), `t2u-inc-bypass-${idx}-`));
-    try {
-      const shDir = path.join(tmpDir, 'unity-shaders');
-      await fs.mkdir(shDir, { recursive: true });
-      await fs.writeFile(
-        path.join(shDir, 'bypass.shader'),
-        `Shader "Three2Unity/Bypass" {\nSubShader {\nPass {\nHLSLPROGRAM\n#pragma vertex vert\n#pragma fragment frag\n${payloads[idx]}\nfloat4 vert(float4 p : POSITION) : SV_POSITION { return p; }\nhalf4 frag() : SV_Target { return 1; }\nENDHLSL\n}\n}\n}`,
-        'utf8'
-      );
-      await fs.writeFile(
-        path.join(tmpDir, 'manifest.json'),
-        JSON.stringify({
-          files: { sceneGlb: 'scene.glb' },
-          textures: [],
-          shaders: [{ materialName: 'Bypass', unityShaderFile: 'unity-shaders/bypass.shader' }],
-          instancedMeshes: [],
-          instancedProcedural: [],
-          meshAttributes: [],
-        }),
-        'utf8'
-      );
-      const rep = await auditBundleDeep(tmpDir, { useFxc: true, useDxc: true });
-      assert.ok(rep.issues.some((i) => i.code === 'UNSAFE_HLSL_INCLUDE'), `Payload #${idx} must be blocked by UNSAFE_HLSL_INCLUDE`);
-    } finally {
-      await fs.rm(tmpDir, { recursive: true, force: true });
-    }
-  }
+  payloads.forEach((payload, idx) => assertIncludeRefused(
+    `Shader "Three2Unity/Bypass" {\nSubShader {\nPass {\nHLSLPROGRAM\n#pragma vertex vert\n#pragma fragment frag\n${payload}\nfloat4 vert(float4 p : POSITION) : SV_POSITION { return p; }\nhalf4 frag() : SV_Target { return 1; }\nENDHLSL\n}\n}\n}`,
+    `payload #${idx}`,
+  ));
 
   // 3. Unity drone security & correctness invariants
   const droneCs = await fs.readFile(path.resolve('unity-package/com.three2unity.importer/Editor/T2UDrone.cs'), 'utf8');

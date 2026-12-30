@@ -158,14 +158,14 @@ async function waitForScene(page, reason) {
 
 // The hook sees the scene as soon as it is created, but a game behind a loading screen is still building it.
 // Wait for the page to draw it, then for downloads to end and the object count to stop moving.
-async function waitForFirstFrames(page) {
+async function waitForFirstFrames(page, warn) {
   const autoHooked = await page.evaluate(() => Boolean(window.__THREE2UNITY__?.__t2uAutoHooked));
   if (!autoHooked) return;
   const drawn = await page
     .waitForFunction(() => window.__T2U_CHANGED_AT__ !== undefined, undefined, { timeout: 60000 })
     .then(() => true, () => false);
   if (!drawn) {
-    console.warn('[three2unity] The page never drew its scene: exporting it as it is, without a camera');
+    warn('The page never drew its scene: it is exported as it is, without a camera');
     return;
   }
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
@@ -180,7 +180,7 @@ async function waitForFirstFrames(page) {
       const calm = window.__T2U_UPLOADS__ > 400 ? 2000 : 800;
       return performance.now() - last > calm && window.__T2U_QUIET__.frames > 15;
     }, undefined, { timeout: 45000 })
-    .catch(() => {});
+    .catch(() => warn('The scene was still changing after 45 s: it is exported as it is, and objects that load late may be missing'));
 }
 
 /**
@@ -213,7 +213,7 @@ export async function safeWriteInside(absOut, relPath, data, allowedExts, encodi
   return dest;
 }
 
-async function detectBrowserExecutable(explicitPath) {
+export async function detectBrowserExecutable(explicitPath) {
   if (explicitPath) return explicitPath;
   for (const candidate of CANDIDATE_BROWSERS) {
     try {
@@ -224,6 +224,48 @@ async function detectBrowserExecutable(explicitPath) {
     }
   }
   return undefined;
+}
+
+const SOFTWARE_WEBGL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
+/** What draws WebGL in this browser, or null when it refuses to. */
+async function webglRenderer(browser) {
+  const page = await browser.newPage();
+  try {
+    return await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+      if (!gl) return null;
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    });
+  } finally {
+    await page.close();
+  }
+}
+
+/** Opens the browser, drawing with the processor on a machine without a usable graphics card. `launch` takes extra arguments. */
+export async function openWithWebGl(launch, warn, required = true) {
+  let browser = await launch([]);
+  try {
+    let renderer = await webglRenderer(browser);
+    if (!renderer) {
+      await browser.close();
+      browser = await launch(SOFTWARE_WEBGL);
+      renderer = await webglRenderer(browser);
+    }
+    if (!renderer) {
+      const message = 'This browser cannot draw 3D (WebGL) here, even without a graphics card: update it, or pass another one with --browser-path';
+      if (required) throw new Error(message);
+      warn(message);
+    } else if (/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(renderer)) {
+      warn('No usable graphics card found: the page is drawn by the processor. The export is slower, and a heavy page may lower its own quality or not finish loading');
+    }
+    return browser;
+  } catch (err) {
+    await browser.close();
+    throw err;
+  }
 }
 
 /** failed: Unity cannot compile it. partial: something was dropped. unchecked: no FXC on this machine. */
@@ -287,6 +329,11 @@ export async function exportThreeToT2U({
   const allowedOrigins = new Set([new URL(server.baseUrl).origin, entryUrl?.origin]);
   const executablePath = await detectBrowserExecutable(browserPath);
 
+  const warnings = [];
+  const warn = (message) => {
+    warnings.push(message);
+    console.warn(`[three2unity] ${message}`);
+  };
   let browser;
   try {
     const launchArgs = ['--use-gl=angle', '--enable-webgl'];
@@ -299,14 +346,19 @@ export async function exportThreeToT2U({
       const own = [...allowedOrigins].filter(Boolean).map((o) => new URL(o).host);
       launchArgs.push('--proxy-server=http://127.0.0.1:9', `--proxy-bypass-list=<-loopback>;${own.join(';')}`, '--force-webrtc-ip-handling-policy=disable_non_proxied_udp');
     }
-    const launch = (chromiumSandbox) => chromium.launch({ headless: true, executablePath, args: launchArgs, chromiumSandbox });
-    try {
-      browser = await launch(true);
-    } catch (err) {
-      if (process.platform !== 'linux' || !/sandbox/i.test(err.message)) throw err;
-      console.warn('[three2unity] This system does not let the browser use its sandbox: only export pages you trust');
-      browser = await launch(false);
-    }
+    let chromiumSandbox = true;
+    const launch = async (extraArgs) => {
+      const start = () => chromium.launch({ headless: true, executablePath, args: [...launchArgs, ...extraArgs], chromiumSandbox });
+      try {
+        return await start();
+      } catch (err) {
+        if (!chromiumSandbox || process.platform !== 'linux' || !/sandbox/i.test(err.message)) throw err;
+        warn('This system does not let the browser use its sandbox: only export pages you trust');
+        chromiumSandbox = false;
+        return start();
+      }
+    };
+    browser = await openWithWebGl(launch, warn, !unsafeWebGpu);
 
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
@@ -711,7 +763,7 @@ export async function exportThreeToT2U({
     // A page that builds its world in its main script fires DOMContentLoaded only once the world is built
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 180000 });
     await waitForScene(page, () => whyNoScene(consoleErrors, blockedScripts));
-    await waitForFirstFrames(page);
+    await waitForFirstFrames(page, warn);
     if (clickStart) {
       await page.waitForTimeout(Math.max(2500, Math.min(7000, Math.round(safeWaitMs * 0.55))));
       await page.mouse.move(640, 360, { steps: 4 });
@@ -776,7 +828,7 @@ export async function exportThreeToT2U({
     await page.waitForFunction(() => typeof window.__T2U_EXTRACT__ === 'function', undefined, { timeout: 15000 });
 
     if (await page.evaluate(() => Boolean(window.__T2U_CONTEXT_LOST__))) {
-      console.warn('[three2unity] The browser lost its graphics card during the export (often: out of video memory). Pictures may be missing: close other 3D programs or lower the page\'s own graphics setting (--query).');
+      warn('The browser lost its graphics card during the export (often: out of video memory). Pictures may be missing: close other 3D programs or lower the page\'s own graphics setting (--query).');
     }
 
     const safeEntryLabel = entryUrl ? `${entryUrl.host}${entryFile}` : `${path.basename(entryDir)}/${entryFile}`;
@@ -903,6 +955,7 @@ export async function exportThreeToT2U({
     }
 
     const manifest = normalizeManifest(payload.manifest);
+    manifest.warnings.unshift(...warnings);
     // Deduplicate identical (vert + frag + renderState) shader programs so Unity compiles far fewer .shader files
     const compiledProgramCache = new Map();
     const fxcPath = checkShaders ? findLocalFxc() : null;

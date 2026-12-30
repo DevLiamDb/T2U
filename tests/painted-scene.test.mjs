@@ -78,17 +78,14 @@ test('late start, own grading pass, GPU relief and custom shadows reach the bund
   const page = path.join(dir, 'index.html');
   const out = path.join(dir, 'painted.t2u');
   fs.writeFileSync(page, PAGE);
-  const started = Date.now();
-  let exportMs;
   for (const args of [['export', page, '--out', out], ['verify', out]]) {
     const r = spawnSync(process.execPath, [path.join(REPO_ROOT, 'bin/three2unity.js'), ...args], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 90000 });
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    exportMs ??= Date.now() - started;
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
 
   assert.equal(manifest.cameras[0].name, 'Late');
-  assert.ok(exportMs < 11000, `the fullscreen pass must not look like a scene still loading (${exportMs} ms)`);
+  assert.ok(!manifest.warnings.some((w) => w.includes('still changing')), 'the fullscreen pass must not look like a scene still loading');
   assert.equal(manifest.environment.background.type, 'Color');
 
   const { size, scale, values } = manifest.renderer.displayLut;
@@ -111,11 +108,12 @@ test('late start, own grading pass, GPU relief and custom shadows reach the bund
   const tables = manifest.textures.filter((x) => x.name === 'hash_f');
   assert.equal(tables.length, 1, 'materials share the table');
   assert.ok(!manifest.textures.some((x) => x.name === 'hash_live'), 'a hash that reads a uniform changes over time');
+  // Vulkan lets sin() be off by 2^-11, and the hash multiplies it by 128. The next cell is 0.25 away
   const cells = fs.readFileSync(path.join(out, tables[0].file));
   for (const [x, y] of [[0, 0], [7, -3], [-128, 127], [90, 41]]) {
     const v = Math.sin(x * 0.01 + y * 0.0137) * 128;
     const off = Math.abs(cells.readFloatLE(((y + 128) * 256 + x + 128) * 16) - (v - Math.floor(v)));
-    assert.ok(Math.min(off, 1 - off) < 0.02, `cell ${x},${y} is off by ${off}`);
+    assert.ok(Math.min(off, 1 - off) < 128 / 2048, `cell ${x},${y} is off by ${off}`);
   }
 
   // The page writes its own colour in place of three.js's last line: nothing may paint over it
