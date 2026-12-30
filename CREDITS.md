@@ -26,6 +26,8 @@ The side-by-side renders shown in the README, and the renders and flight videos 
 | **Bruno Simon · Folio 3D** | [brunosimon/folio-2019](https://github.com/brunosimon/folio-2019) · © 2019 Bruno Simon, MIT |
 | **Small Magic** | [blendi/small-magic](https://git.patch.gg/blendi/small-magic) · © 2026 Patch, MIT |
 | **Swingverse** | [earthtojake/swingverse](https://github.com/earthtojake/swingverse) · © 2026 Thompson Labs LLC, MIT. City shapes derived from [NYC Open Data](https://opendata.cityofnewyork.us/overview/#termsofuse). Only the city is shown |
+| **Ocean Drive** | [StarKnightt/ocean-drive](https://github.com/StarKnightt/ocean-drive) · © 2026 Prasenjit (StarKnightt), MIT. People and their animations from Mixamo, two normal maps from Poly Haven (CC0) |
+| **Jungle Trail** | [StarKnightt/jungle-trail](https://github.com/StarKnightt/jungle-trail) · © 2026 Prasenjit (StarKnightt), MIT |
 | **NEON//DISTRICT** | [achrefelouafi/CyberPunkProceduralBuildingsThreeJS](https://github.com/achrefelouafi/CyberPunkProceduralBuildingsThreeJS) · © 2026 mohamedachrefelouafi, MIT |
 | **Sketchbook · Open World** | [swift502/Sketchbook](https://github.com/swift502/Sketchbook) · © 2020 swift502, MIT |
 | **pmndrs/racing-game** | [pmndrs/racing-game](https://github.com/pmndrs/racing-game) · © 2021 pmndrs and contributors, MIT |
