@@ -433,7 +433,7 @@ namespace Three2Unity.Editor
             // 7. Attach Colliders / Hitboxes to static/dynamic meshes
             if (options.importColliders && manifest.colliders != null)
             {
-                AttachColliders(mapRoot, manifest.colliders, bundleFolderPath, unityDestRel);
+                AttachColliders(mapRoot, manifest, bundleFolderPath, unityDestRel);
             }
 
             // 8. Reconstruct Lights, Fog, Skybox, and URP ACES Post-Processing Volume
@@ -1717,8 +1717,13 @@ namespace Three2Unity.Editor
             }
         }
 
-        private static void AttachColliders(GameObject root, List<T2UCollider> colliders, string bundleFolderPath, string unityDestRel)
+        private static void AttachColliders(GameObject root, T2UManifest manifest, string bundleFolderPath, string unityDestRel)
         {
+            // Each copy of a repeated object has its own collider, from its prefab: the group must not get one too
+            var groups = new HashSet<string>(StringComparer.Ordinal);
+            if (manifest.instancedMeshes != null)
+                foreach (var im in manifest.instancedMeshes) groups.Add(im.name);
+
             var byName = new Dictionary<string, Transform>(StringComparer.Ordinal);
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
@@ -1726,11 +1731,20 @@ namespace Three2Unity.Editor
             }
             int missing = 0;
 
-            foreach (var col in colliders)
+            foreach (var col in manifest.colliders)
             {
-                if (col == null || string.IsNullOrEmpty(col.name) || col.mode == "none") continue;
+                if (col == null || string.IsNullOrEmpty(col.name) || col.mode == "none" || groups.Contains(col.name)) continue;
                 if (!byName.TryGetValue(col.name, out var target))
                 {
+                    if (col.position?.Length == 3 && col.quaternion?.Length == 4 && col.scale?.Length == 3)
+                    {
+                        var zone = new GameObject(col.name);
+                        zone.transform.SetParent(root.transform, false);
+                        zone.transform.SetPositionAndRotation(ThreePosToUnity(col.position), T2UCoords.ToUnityRotation(col.quaternion));
+                        zone.transform.localScale = new Vector3(col.scale[0], col.scale[1], col.scale[2]);
+                        AddColliderToObject(zone, col);
+                        continue;
+                    }
                     missing++;
                     continue;
                 }

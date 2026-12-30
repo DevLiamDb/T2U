@@ -47,6 +47,7 @@ All notable changes to **T2U (Three.js to Unity 6 URP)** are documented in this 
 
 ### 🐛 Fixed
 
+- **Invisible trigger zones work in Unity**: they arrived without their collider. Export the map again to get them. Groups of repeated objects no longer get an extra collider, which could act as an invisible wall.
 - **Coastal town demo**: its shadows stopped 10 m around the centre, so the drone reported differences under houses and trees.
 - **Installation**: the Unity package names the built-in modules it uses, and `npm install` no longer changes `package-lock.json`.
 - **Reference pictures of the drone**: pages whose shaders work out shade, light shafts or depth blur from their own camera did it from the player's place, so the drone reported differences that were not there. They now do it from where the drone is.

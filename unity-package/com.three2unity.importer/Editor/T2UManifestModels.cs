@@ -356,6 +356,10 @@ namespace Three2Unity.Editor
         public string positionsFile; // vertices as the page's shader moves them
         public float[] center;
         public float[] size;
+        // Only for objects nobody sees, which are not in scene.glb
+        public float[] position;
+        public float[] quaternion;
+        public float[] scale;
     }
 
     [Serializable]

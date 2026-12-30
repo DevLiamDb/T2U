@@ -2949,6 +2949,15 @@ function inferCollider(THREE, obj, pageName = obj.name) {
   };
 }
 
+/** A zone nobody sees is not in scene.glb: Unity gets its place instead. Click helpers stay out, they must not become walls. */
+function placeHiddenCollider(THREE, obj, collider) {
+  if (!collider || !(collider.isTrigger || obj.userData?.collider) || !['box', 'sphere', 'capsule'].includes(collider.mode)) return false;
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+  obj.matrixWorld.decompose(p, q, s);
+  Object.assign(collider, { position: p.toArray(), quaternion: q.toArray(), scale: s.toArray() });
+  return true;
+}
+
 /** Name to GLSL type of the uniforms a shader declares, with [] after the type of arrays. */
 function declaredUniforms(glsl) {
   const found = new Map();
@@ -4431,6 +4440,8 @@ void main() {
 
     if (obj.isMesh) {
       if (!isEffectivelyVisible(obj)) {
+        const zone = isEffectivelyVisible(obj.parent) ? inferCollider(THREE, obj, names.original.get(obj)) : null;
+        if (placeHiddenCollider(THREE, obj, zone)) colliders.push(zone);
         zeroInstanceHidden.push({ obj, visible: obj.visible });
         return;
       }
@@ -4514,6 +4525,7 @@ void main() {
         const collider = pageEffects.has(obj) ? null : inferCollider(THREE, obj, names.original.get(obj));
         if (collider) {
           colliders.push(collider);
+          if (mats.every((m) => m && (m.visible === false || (m.colorWrite === false && m.depthWrite === false)))) placeHiddenCollider(THREE, obj, collider);
           const custom = customShaderMaterialUuids.has(obj.material?.uuid);
           const displaced = custom && collider.mode !== 'convex' && !collider.isTrigger ? readDisplacedPositions(THREE, renderer, obj, blocks) : null;
           if (displaced) {

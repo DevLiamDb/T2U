@@ -63,6 +63,7 @@ Toutes les évolutions notables de **T2U (Three.js vers Unity 6 URP)** sont docu
 
 ### 🐛 Corrigé
 
+- **Les zones de déclenchement invisibles marchent dans Unity** : elles arrivaient sans leur collider. Exporte la map à nouveau pour les avoir. Les groupes d'objets répétés ne reçoivent plus un collider en trop, qui pouvait faire un mur invisible.
 - **Démo coastal-town** : ses ombres s'arrêtaient à 10 m du centre, et le drone signalait une différence sous les maisons et les arbres.
 - **Installation** : le paquet Unity nomme les modules intégrés qu'il utilise, et `npm install` ne modifie plus `package-lock.json`.
 - **Images de référence du drone** : les pages dont les shaders calculent de l'ombre, des rayons de lumière ou un flou de profondeur à partir de leur propre caméra le faisaient depuis la place du joueur, et le drone signalait des différences qui n'existaient pas. Elles le font maintenant depuis la place du drone.

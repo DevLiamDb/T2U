@@ -122,6 +122,8 @@ Chaque mesh reçoit un collider adapté à sa forme. Pour décider toi-même, ut
 | nom contenant `_trigger`, ou `userData.role = 'trigger'` | zone de déclenchement (trigger) |
 | `userData.collider = 'box'`, `'sphere'`, `'capsule'` ou `'mesh'` | cette forme |
 
+Un mesh invisible garde son collider si c'est une zone de déclenchement, ou si tu as demandé `'box'`, `'sphere'` ou `'capsule'`. Les autres sont laissés de côté : ce sont souvent des aides au clic, qui deviendraient des murs invisibles.
+
 ### Retoucher la map, puis la réimporter
 
 La map de la scène est une instance de `Assets/Three2UnityImports/<map>/<map>.prefab`, qui est à toi. Elle repose sur `T2U_Base.prefab`, que chaque import réécrit. Exporte dans le même dossier `.t2u` qu'avant : c'est l'export précédent qui donne les noms, pour que chaque objet garde le sien. Dans un autre dossier, la numérotation repart de zéro : une retouche peut alors tomber sur le mauvais objet.

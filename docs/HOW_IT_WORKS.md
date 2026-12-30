@@ -113,6 +113,8 @@ Every mesh gets a collider that suits its shape. To decide yourself, use its nam
 | name containing `_trigger`, or `userData.role = 'trigger'` | trigger zone |
 | `userData.collider = 'box'`, `'sphere'`, `'capsule'` or `'mesh'` | that shape |
 
+An invisible mesh keeps its collider when it is a trigger zone, or when you asked for `'box'`, `'sphere'` or `'capsule'`. The others are left out: they are often click helpers, which would become invisible walls.
+
 ### Changing the Map, Then Importing It Again
 
 The map in the scene is an instance of `Assets/Three2UnityImports/<map>/<map>.prefab`, which is yours. It stands on `T2U_Base.prefab`, which each import writes again. Export to the same `.t2u` folder as before: the previous export is where the names come from, so that each object keeps its own. Export to another folder and the numbering starts over: a change may then land on the wrong object.
