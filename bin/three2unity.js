@@ -9,6 +9,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportThreeToT2U } from '../src/extractor/extract.js';
+import { findPage } from '../src/extractor/find-page.js';
 import { startStaticServer } from '../src/extractor/static-server.js';
 import { runVisualAutoScan, auditBundleXRay } from '../src/qa/visual-scanner.mjs';
 import { findLocalFxc, findLocalDxc } from '../src/qa/watchdog.mjs';
@@ -19,7 +20,7 @@ const REPO_ROOT = path.resolve(__cliDir, '..');
 const BOOLEAN_FLAGS = new Set([
   'json', 'allow-network', 'unsafe-webgpu', 'help',
   'no-shader-check', 'fxc', 'no-fxc', 'dxc',
-  'click-start', 'with-three', 'force',
+  'click-start', 'with-three', 'force', 'build',
 ]);
 
 function parseArgs(argv) {
@@ -57,7 +58,7 @@ function printHelp() {
 three2unity v2.0.0 — Deterministic Three.js → Unity 6 URP Compiler (0 AI tokens)
 
 Commands:
-  three2unity export <entry.html|dir> [options]   Export a Three.js scene into a .t2u Unity bundle
+  three2unity export <folder|page.html|scene.js> [options]   Export a Three.js scene into a .t2u Unity bundle
   three2unity export http://localhost:<port>/     Same, for a page that needs its own server running
   three2unity verify <dir.t2u> [--fxc|--no-fxc] [--dxc] [--json]   Deep binary + schema + HLSL X-Ray check of a .t2u bundle
   three2unity doctor [--json]                             Verify local runtime (Node, Chromium/Edge, Draco, FXC, DXC)
@@ -65,6 +66,7 @@ Commands:
   three2unity serve <dir> [--port <port>] [--with-three]    Serve a local directory strictly on 127.0.0.1
 
 Export options:
+  --build                Run the project's own "npm run build" first (and "npm install" when needed)
   --out <dir.t2u>        Output bundle folder (default: ./dist/<name>.t2u)
   --wait <ms>            Extra settle wait after scene hook (default: 600, max: 60000)
   --browser-path <exe>   Explicit Chrome/Edge executable path (alias: --chrome)
@@ -233,17 +235,18 @@ async function main() {
   if (command === 'export') {
     const entry = positional[0];
     if (!entry) {
-      if (asJson) console.log(JSON.stringify({ ok: false, error: 'Missing <entry.html> argument' }));
+      if (asJson) console.log(JSON.stringify({ ok: false, error: 'Missing <folder|page.html|scene.js> argument' }));
       else {
-        console.error('Error: missing <entry.html> argument.');
+        console.error('Error: missing <folder|page.html|scene.js> argument.');
         printHelp();
       }
       process.exit(2);
     }
-    const absEntry = path.resolve(entry);
-    const isDir = fs.existsSync(absEntry) && fs.statSync(absEntry).isDirectory();
     const isUrl = /^https?:\/\//i.test(entry);
-    const baseName = isUrl ? new URL(entry).host.replace(/[^\w.-]+/g, '-') : projectName(isDir ? absEntry : path.dirname(absEntry));
+    if (isUrl && flags.build) throw new Error('--build is for a project folder, not for an address');
+    const found = isUrl ? { page: entry } : findPage(entry, { build: Boolean(flags.build) });
+    if (found.note) log(`[three2unity] ${found.note}`);
+    const baseName = isUrl ? new URL(entry).host.replace(/[^\w.-]+/g, '-') : projectName(path.dirname(found.page));
     const outDir = flags.out || path.join('dist', `${baseName}.t2u`);
     const waitMs = flags.wait !== undefined ? Number(flags.wait) : 600;
     if (!Number.isFinite(waitMs) || waitMs < 0 || waitMs > 60000) {
@@ -252,9 +255,9 @@ async function main() {
       process.exit(2);
     }
 
-    log(`[three2unity] Exporting ${entry} → ${outDir} ...`);
+    log(`[three2unity] Exporting ${isUrl ? entry : path.relative('', found.page)} → ${outDir} ...`);
     const result = await exportThreeToT2U({
-      entryPath: entry,
+      entryPath: found.page,
       outDir,
       waitMs,
       query: flags.query || '',
@@ -309,6 +312,7 @@ async function main() {
     if (result.consoleErrors.length > 0) {
       console.warn(`  Page errors:     ${result.consoleErrors.join('; ')}`);
     }
+    console.log('\n  Next, in Unity:  Tools > Three2Unity > Import .t2u Map, and choose the output folder above');
     return;
   }
 

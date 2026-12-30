@@ -9,6 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { findPage, pageForScript } from './find-page.js';
 import { startStaticServer } from './static-server.js';
 import { recordTour } from './page-tour.js';
 import { nameTextures } from './stable-names.js';
@@ -131,18 +132,21 @@ export function resolveSafeOutputPath(absOut, relPath, allowedExts) {
 }
 
 /** What stopped the page from starting, in words that tell what to do. Null when nothing explains it. */
-export function whyNoScene(errors, blockedScripts) {
+export function whyNoScene(errors, blockedScripts, script = null) {
   if (blockedScripts.length) {
     return `The page loads ${new URL(blockedScripts[0]).host} from the internet, which is off by default. Run the export again with --allow-network.`;
   }
+  if (script && errors.length) {
+    return `${script} does not start on its own (${errors[0]}). Export the .html page that loads it, or the folder of its project.`;
+  }
   if (errors.some((e) => /Failed to resolve module specifier|Expected a JavaScript(?:-or-Wasm)? module script|Cannot use import statement/i.test(e))) {
-    return 'This page has to be built first (Vite, Webpack, React...). Run "npm run build" and export dist/index.html, or start its server and export its address: three2unity export http://localhost:5173/';
+    return 'This page has to be built first (Vite, Webpack, React...). Give the folder of the project and add --build, or start its server and export its address: three2unity export http://localhost:5173/';
   }
   return null;
 }
 
-async function waitForScene(page, reason) {
-  const deadline = Date.now() + 90000;
+async function waitForScene(page, reason, seconds = 90) {
+  const deadline = Date.now() + seconds * 1000;
   let stuckSince = 0;
   while (Date.now() < deadline) {
     const found = await page
@@ -153,7 +157,7 @@ async function waitForScene(page, reason) {
     if (reason()) stuckSince ||= Date.now();
     if (stuckSince && Date.now() - stuckSince > 6000) break;
   }
-  throw new Error(reason() ?? 'No Three.js scene after 90 s. If the page waits for a click, add --click-start; if it has several scenes, see "manual hook" in the README.');
+  throw new Error(reason() ?? `No Three.js scene after ${seconds} s. If the page waits for a click, add --click-start; if it has several scenes, see "manual hook" in the README.`);
 }
 
 // The hook sees the scene as soon as it is created, but a game behind a loading screen is still building it.
@@ -313,19 +317,17 @@ export async function exportThreeToT2U({
   force = false,
 }) {
   const entryUrl = parseEntryUrl(entryPath, allowNetwork);
-  let absEntry = entryUrl ? null : path.resolve(entryPath);
-  if (absEntry && (await fs.stat(absEntry)).isDirectory()) {
-    absEntry = path.join(absEntry, 'index.html');
-  }
+  const { page: absEntry = null, script = false } = entryUrl ? {} : findPage(entryPath);
   // Next to a page that has a server of its own, ours only sends the probe
   const entryDir = entryUrl ? __extractDir : path.dirname(absEntry);
   const entryFile = entryUrl ? entryUrl.pathname : path.basename(absEntry);
+  const scriptPage = script ? { path: '/__t2u-page__.html', html: pageForScript(entryFile, await fs.readFile(absEntry, 'utf8')) } : null;
   const absOut = assertSafeOutDir(path.resolve(outDir));
   if (!force) await assertOwnBundle(absOut);
   const lastNames = await readLastNames(absOut);
   const safeWaitMs = Number.isFinite(Number(waitMs)) ? Math.max(0, Math.min(60000, Math.round(Number(waitMs)))) : 600;
 
-  const server = await startStaticServer(entryDir, 0, { enableT2URoutes: true, sharedWith: entryUrl?.origin });
+  const server = await startStaticServer(entryDir, 0, { enableT2URoutes: true, sharedWith: entryUrl?.origin, page: scriptPage });
   const allowedOrigins = new Set([new URL(server.baseUrl).origin, entryUrl?.origin]);
   const executablePath = await detectBrowserExecutable(browserPath);
 
@@ -759,10 +761,10 @@ export async function exportThreeToT2U({
     });
 
     const qs = query ? (query.startsWith('?') ? query : `?${query}`) : '';
-    const targetUrl = entryUrl ? `${entryUrl.origin}${entryUrl.pathname}${qs || entryUrl.search}` : `${server.baseUrl}/${encodeURIComponent(entryFile)}${qs}`;
+    const targetUrl = entryUrl ? `${entryUrl.origin}${entryUrl.pathname}${qs || entryUrl.search}` : `${server.baseUrl}${scriptPage?.path ?? `/${encodeURIComponent(entryFile)}`}${qs}`;
     // A page that builds its world in its main script fires DOMContentLoaded only once the world is built
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 180000 });
-    await waitForScene(page, () => whyNoScene(consoleErrors, blockedScripts));
+    await waitForScene(page, () => whyNoScene(consoleErrors, blockedScripts, script ? entryFile : null), script ? 30 : 90);
     await waitForFirstFrames(page, warn);
     if (clickStart) {
       await page.waitForTimeout(Math.max(2500, Math.min(7000, Math.round(safeWaitMs * 0.55))));

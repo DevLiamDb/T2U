@@ -53,11 +53,11 @@ It does not guess the map from pictures. The browser holds the complete 3D objec
 
 ### Scenario 1 — You HAVE the Source Code (Three.js, Vite, Webpack, React Three Fiber)
 
-- **Zero-Config Mode (default):** edit **zero lines** of your project. For Vite, Webpack or React, build it first (`npm run build`), then run:
+- **Zero-Config Mode (default):** edit **zero lines** of your project. Give its folder. For a Vite, Webpack or React project that is not built yet, `--build` builds it first:
   ```bash
-  node ./bin/three2unity.js export ./my-project/dist/index.html --out ./dist/my-map.t2u
+  node ./bin/three2unity.js export ./my-project --build --out ./dist/my-map.t2u
   ```
-  *(Or give the address of the running dev server, such as `http://localhost:5173`. The uncompiled `index.html` of such a project does not work: a browser cannot read `import 'three'` by itself.)*  
+  *(Or give the address of the running dev server, such as `http://localhost:5173`. The source code of such a project does not work as it is: a browser cannot read `import 'three'` by itself.)*  
   As soon as Three.js initializes, it dispatches its built-in `__THREE_DEVTOOLS__` event, which T2U automatically taps to capture the active `WebGLRenderer`, `Scene`, and `Camera`.
 
 - **Optional Manual Hook:** if your app manages multiple scenes or a custom render loop, add one line to target the exact scene you want:

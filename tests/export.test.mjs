@@ -938,7 +938,7 @@ test('a page that was never built, or that needs the internet, says so quickly',
   const dir = tmp(t);
   const page = (name, html) => { fs.writeFileSync(path.join(dir, name), html); return path.join(dir, name); };
   for (const [entry, advice] of [
-    [page('vite.html', '<!doctype html><script type="module">import * as THREE from "three"; new THREE.Scene();</script>'), /npm run build/],
+    [page('vite.html', '<!doctype html><script type="module">import * as THREE from "three"; new THREE.Scene();</script>'), /add --build/],
     [page('cdn.html', '<!doctype html><script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.175.0/build/three.module.js"}}</script><script type="module">import * as THREE from "three"; new THREE.Scene();</script>'), /--allow-network/],
   ]) {
     const start = Date.now();

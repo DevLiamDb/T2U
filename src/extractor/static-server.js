@@ -115,8 +115,9 @@ function isAllowedLoopbackHost(hostHeader, boundPort) {
  * - when `enableT2URoutes` is true (export mode):
  *   - project/package `node_modules` at `/node_modules/` (strictly confined)
  *   - our browser probe module at `/__t2u__/probe.js`
+ * - `page` ({ path, html }): one page that is not on the disk
  */
-export async function startStaticServer(rootDir, port = 0, { enableT2URoutes = true, allowThreeOnly = false, sharedWith = null } = {}) {
+export async function startStaticServer(rootDir, port = 0, { enableT2URoutes = true, allowThreeOnly = false, sharedWith = null, page = null } = {}) {
   const absRoot = path.resolve(rootDir);
   let boundPort = port;
 
@@ -149,6 +150,12 @@ export async function startStaticServer(rootDir, port = 0, { enableT2URoutes = t
       if (urlPath.includes('\0')) {
         res.writeHead(403, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('Forbidden');
+        return;
+      }
+
+      if (page && urlPath === page.path) {
+        res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': MIME_TYPES['.html'], 'Cache-Control': 'no-store' });
+        res.end(req.method === 'HEAD' ? undefined : page.html);
         return;
       }
 

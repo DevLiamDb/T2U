@@ -4,7 +4,7 @@ Run every command from the T2U folder: `node ./bin/three2unity.js <command>`. `-
 
 | Command | What it does |
 |---|---|
-| `export <page or address>` | Exports a scene to a `.t2u` folder |
+| `export <folder, page, script or address>` | Exports a scene to a `.t2u` folder |
 | `verify <map.t2u>` | Checks a `.t2u` folder before you open Unity |
 | `scan <folder>` | Compares Three.js and Unity pictures, usually those of the drone |
 | `doctor` | Says whether this computer has what T2U needs |
@@ -15,12 +15,14 @@ Run every command from the T2U folder: `node ./bin/three2unity.js <command>`. `-
 ## `export`
 
 ```bash
-node ./bin/three2unity.js export ./my-project/dist/index.html --out ./dist/my-map.t2u
+node ./bin/three2unity.js export ./my-project --build --out ./dist/my-map.t2u
+node ./bin/three2unity.js export ./my-site/index.html --out ./dist/my-map.t2u
 node ./bin/three2unity.js export http://localhost:5173/ --out ./dist/my-map.t2u
 ```
 
 | Option | Effect |
 |---|---|
+| `--build` | Runs the project's own `npm install` (when `node_modules/` is missing) and `npm run build` before the export, or their `pnpm`/`yarn` version. This runs the project's code outside the browser: only for projects you trust |
 | `--out <dir.t2u>` | Output folder. Default: `./dist/<name>.t2u`. Give the same one when you export a page again: object names are read from the previous export, and Unity needs them to [keep your changes](HOW_IT_WORKS.md#changing-the-map-then-importing-it-again) |
 | `--force` | Writes into a folder that holds something else than an earlier export of the same page. Without it, the export stops before touching the folder |
 | `--click-start` | Clicks the middle of the page and presses Enter, for pages with a "START" screen |

@@ -72,11 +72,13 @@
    ```
 
 2. Dans votre projet **Unity 6 URP**, ouvrez *Window → Package Manager*, installez **`com.unity.cloud.gltfast`**, puis cliquez sur **`+` → Add package from disk...** et choisissez `unity-package/com.three2unity.importer/package.json`.
-3. Exportez la petite démo :
+3. Exportez votre projet Three.js. Donnez son dossier à T2U :
 
    ```bash
-   npm run export:demo
+   node ./bin/three2unity.js export "C:/chemin/vers/mon-projet"
    ```
+
+   Pas de projet sous la main ? `npm run export:demo` exporte un petit exemple. Un projet React ou Vite pas encore compilé demande [`--build`](#export).
 
 4. Dans Unity, ouvrez **`Tools → Three2Unity → Import .t2u Map`**, choisissez le dossier `.t2u` créé dans `dist/`, puis cliquez sur **Import Map into Scene**.
 
@@ -103,25 +105,27 @@
 <a id="export"></a>
 ## 📦 Exporter votre scène
 
-Ce qu'il faut exporter dépend du projet :
+**Aucun fichier à préparer, rien à ajouter à votre code.** Donnez le dossier du projet, T2U trouve la page :
 
-| Votre projet | Ce qu'il faut exporter |
+| Ce que vous avez | Ce que vous écrivez après `export` |
 |---|---|
-| HTML + Three.js simple, ou site déjà compilé | son `index.html` |
-| Vite, Webpack, Rollup, React Three Fiber | `dist/index.html` après `npm run build`, ou l'adresse du serveur de dev lancé |
-| Ne marche qu'avec son propre serveur (API, fichiers chiffrés) | l'adresse de ce serveur |
+| Un dossier avec un `index.html` | le dossier |
+| Un projet Vite, Webpack ou React déjà compilé | le dossier : T2U prend la page dans `dist/`, `build/` ou `out/` |
+| Le même, pas encore compilé | le dossier et `--build` : T2U lance d'abord les commandes `npm install` et `npm run build` du projet |
+| Un seul fichier `.js` | le fichier. Il doit créer lui-même sa scène, sa caméra et son renderer, et n'importer que `three` |
+| Une page qui a besoin de son propre serveur | lancez le serveur, puis donnez son adresse : `http://localhost:5173/` |
 
 ```bash
-node ./bin/three2unity.js export ./chemin/vers/dist/index.html --out ./dist/ma-scene.t2u
+node ./bin/three2unity.js export ../mon-jeu --build --out ./dist/mon-jeu.t2u
 ```
 
-L'`index.html` non compilé d'un projet Vite ou React ne marche pas : un navigateur ne sait pas lire `import 'three'` avant la compilation.
+N'utilisez `--build` que sur un projet de confiance : il exécute le code de ce projet sur votre ordinateur, hors du navigateur.
 
-- **Une adresse** : lancez le serveur, puis exportez `http://localhost:5173/`.
-- **Un écran « START »** : ajoutez `--click-start`.
-- **Des fichiers venus d'Internet** (Three.js depuis un CDN, par exemple) : ajoutez `--allow-network`. Sinon, le réseau est bloqué.
+- **La page commence par un bouton « START »** : ajoutez `--click-start`.
+- **Elle charge des fichiers venus d'Internet** (Three.js depuis un CDN, par exemple) : ajoutez `--allow-network`. Sinon, le réseau est bloqué.
+- **Ça ne marche pas** : la dernière ligne de l'erreur dit quoi changer.
 
-À la fin, T2U liste ce qu'il n'a pas pu garder, shaders compris. Pour réexporter une map, donnez le même dossier `--out` : c'est ainsi que les objets gardent leur nom.
+**Ce qui se passe ensuite.** T2U ouvre la page dans un navigateur invisible, attend que la scène soit dessinée, puis écrit un dossier `.t2u` dans `dist/` : c'est lui que vous importez dans Unity. À la fin, il liste ce qu'il n'a pas pu garder, shaders compris. Pour réexporter une map, donnez le même dossier `--out` : c'est ainsi que les objets gardent leur nom.
 
 <details>
 <summary><b>Plusieurs scènes, ou animations absentes : le hook manuel</b></summary>
@@ -389,7 +393,7 @@ Il ne devine rien à partir d'images. Le navigateur garde les objets 3D complets
 
 **Pourquoi T2U dit-il que mon projet Vite ou React doit être compilé ?**
 
-Vous avez exporté son `index.html` non compilé. Lancez `npm run build` et exportez `dist/index.html`, ou donnez l'adresse du serveur de dev.
+Un navigateur ne sait pas lire le code source d'un tel projet. Donnez le dossier du projet et ajoutez `--build`, ou donnez l'adresse de son serveur de dev lancé.
 
 **Puis-je vendre un jeu fait avec T2U ?**
 

@@ -72,11 +72,13 @@
    ```
 
 2. In your **Unity 6 URP** project, open *Window → Package Manager*, install **`com.unity.cloud.gltfast`**, then click **`+` → Add package from disk...** and choose `unity-package/com.three2unity.importer/package.json`.
-3. Export the small demo:
+3. Export your Three.js project. Give T2U its folder:
 
    ```bash
-   npm run export:demo
+   node ./bin/three2unity.js export "C:/path/to/my-project"
    ```
+
+   No project at hand? `npm run export:demo` exports a small example. A React or Vite project that is not built yet needs [`--build`](#export).
 
 4. In Unity, open **`Tools → Three2Unity → Import .t2u Map`**, choose the `.t2u` folder created in `dist/`, then click **Import Map into Scene**.
 
@@ -103,25 +105,27 @@
 <a id="export"></a>
 ## 📦 Export your scene
 
-What to export depends on the project:
+**There is no file to prepare and nothing to add to your code.** Give the folder of the project, T2U finds the page:
 
-| Your project | What to export |
+| What you have | What you type after `export` |
 |---|---|
-| Plain HTML + Three.js, or an already built site | its `index.html` |
-| Vite, Webpack, Rollup, React Three Fiber | `dist/index.html` after `npm run build`, or the address of the running dev server |
-| Only works with its own server (API, encrypted assets) | the address of that server |
+| A folder with an `index.html` | the folder |
+| A Vite, Webpack or React project, already built | the folder: T2U takes the page in `dist/`, `build/` or `out/` |
+| The same, not built yet | the folder and `--build`: T2U runs the project's own `npm install` and `npm run build` first |
+| A single `.js` file | the file. It must create its own scene, camera and renderer, and import nothing but `three` |
+| A page that needs its own server | start the server, then its address: `http://localhost:5173/` |
 
 ```bash
-node ./bin/three2unity.js export ./path/to/dist/index.html --out ./dist/my-scene.t2u
+node ./bin/three2unity.js export ../my-game --build --out ./dist/my-game.t2u
 ```
 
-The uncompiled `index.html` of a Vite or React project does not work: a browser cannot read `import 'three'` before the build.
+Use `--build` only on a project you trust: it runs that project's code on your computer, outside the browser.
 
-- **An address**: start the server, then export `http://localhost:5173/`.
-- **A "START" screen**: add `--click-start`.
-- **Files from the internet** (Three.js from a CDN, for instance): add `--allow-network`. The network is blocked otherwise.
+- **The page starts with a "START" button**: add `--click-start`.
+- **It loads files from the internet** (Three.js from a CDN, for instance): add `--allow-network`. The network is blocked otherwise.
+- **It does not work**: the last line of the error says what to change.
 
-At the end, T2U lists what it could not keep, shaders included. To export a map again, give the same `--out` folder: this is how objects keep their names.
+**What happens next.** T2U opens the page in an invisible browser, waits until the scene is drawn, then writes a `.t2u` folder in `dist/`: that is what you import into Unity. At the end it lists what it could not keep, shaders included. To export a map again, give the same `--out` folder: this is how objects keep their names.
 
 <details>
 <summary><b>Several scenes, or missing animations: the manual hook</b></summary>
@@ -257,7 +261,7 @@ T2U converts the **environment**. The game itself is yours to write in C#.
 
 ```bash
 node ./bin/three2unity.js doctor                               # is this PC ready?
-node ./bin/three2unity.js export <page> --out <map.t2u>        # export a scene
+node ./bin/three2unity.js export <project> --out <map.t2u>     # export a scene
 node ./bin/three2unity.js verify <map.t2u>                     # check it before Unity
 node ./bin/three2unity.js scan ./T2U_Drone/<map>               # read the drone results
 ```
@@ -389,7 +393,7 @@ It does not guess from pictures. The browser holds the complete 3D objects, even
 
 **Why does T2U say my Vite or React project has to be built first?**
 
-You exported its uncompiled `index.html`. Run `npm run build` and export `dist/index.html`, or give the address of the dev server.
+A browser cannot read the source code of such a project. Give the folder of the project and add `--build`, or give the address of its running dev server.
 
 **Can I sell a game made with T2U?**
 

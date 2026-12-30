@@ -56,11 +56,11 @@ Il ne devine pas la map à partir d'images. Le navigateur garde en mémoire les 
 C'est le cas le plus courant quand tu développes ton propre projet.
 
 - **Mode Zéro-Config (par défaut)** : tu ne modifies **aucune ligne** de ton code.  
-  Pour Vite, Webpack ou React, compile d'abord le projet (`npm run build`), puis lance :
+  Donne le dossier du projet. S'il est en Vite, Webpack ou React et pas encore compilé, `--build` le compile avant :
   ```bash
-  node ./bin/three2unity.js export ./mon-projet/dist/index.html --out ./dist/ma-map.t2u
+  node ./bin/three2unity.js export ./mon-projet --build --out ./dist/ma-map.t2u
   ```
-  *(Ou donne l'adresse du serveur de dev déjà lancé, comme `http://localhost:5173`. L'`index.html` non compilé d'un tel projet ne marche pas : un navigateur ne sait pas lire `import 'three'` tout seul.)*  
+  *(Ou donne l'adresse du serveur de dev déjà lancé, comme `http://localhost:5173`. Le code source d'un tel projet ne marche pas tel quel : un navigateur ne sait pas lire `import 'three'` tout seul.)*  
   Dès que Three.js démarre, il envoie en interne un événement `__THREE_DEVTOOLS__` que T2U intercepte automatiquement pour récupérer le `WebGLRenderer`, la `Scene` et la `Camera` en cours de rendu.
 
 - **Mode Hook Manuel (si ton projet est très particulier)** : si ton app gère plusieurs scènes en parallèle ou une boucle de rendu custom, tu peux exposer 1 ligne dans ton code pour indiquer exactement quoi exporter :

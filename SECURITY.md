@@ -37,6 +37,7 @@ Instead, please use GitHub's built-in **Private Vulnerability Reporting** channe
 
 - **Offline by default**: T2U never phones home and resolves Draco/Basis decoders from local `node_modules`. The exported page cannot reach the internet or your local network, WebRTC included; only its own address and T2U's server answer.
 - **Browser sandbox**: the page runs inside the browser's own sandbox. On Linux systems where it cannot start, T2U says so and goes on without it.
+- **`--build`** is the exception: it runs the project's own build commands on your computer, outside the browser. Nothing else runs them.
 - **Path confinement**: The exporter, its local server and the Unity `T2UMapImporter` stay inside their folder and check symbolic links. The exporter and the importer also refuse unknown extensions and Windows reserved names; the server refuses dot files such as `.env`.
 - **Nothing is overwritten by surprise**: the export stops when the output folder holds something else than an earlier export of the same page (`--force` skips this), and a map made from another page is imported beside the first one.
 - **Imported bundles**: only files named in the manifest are copied, shaders may include URP files only, and a `.glb` that points to other files is refused.

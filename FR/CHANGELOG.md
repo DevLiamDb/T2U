@@ -46,6 +46,7 @@ Toutes les évolutions notables de **T2U (Three.js vers Unity 6 URP)** sont docu
 - **Les effets sont masqués après l'import.** Les flammes, fumées, étincelles et sorts animés par JavaScript restaient figés en l'air. Ils sont listés dans `manifest.effects`, gardés dans la scène et réactivables dans la fenêtre d'import. N'importe quel autre objet peut être ajouté à la liste `T2UEffects` de la map.
 - **Export depuis une adresse** : `three2unity export http://localhost:5173/` pour les pages qui ont besoin de leur propre serveur. Les adresses hors de cet ordinateur demandent `--allow-network`.
 - **L'export dit ce qu'il n'a pas pu garder** : images illisibles, effets laissés de côté, points ou instances au-delà de la limite. La liste est aussi dans `manifest.warnings` et dans la Console de Unity.
+- **Donne le dossier du projet** : `export` trouve la page tout seul, compilée ou non, et `--build` compile le projet avant. Un seul fichier `.js` marche aussi, s'il crée sa propre scène.
 - **Marche sans carte graphique** : quand le navigateur refuse WebGL (machines virtuelles, serveurs), la page est dessinée par le processeur, avec un avertissement. C'est plus lent.
 - **Erreurs claires** quand une page doit d'abord être compilée (Vite, Webpack, React) ou a besoin de `--allow-network`, en quelques secondes au lieu d'un délai de 90 secondes.
 - **`BatchedMesh`**, les couleurs par instance, les facteurs de mélange personnalisés et les clips gardés seulement dans un `AnimationMixer` arrivent dans Unity.
