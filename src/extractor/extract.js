@@ -254,6 +254,7 @@ async function webglRenderer(browser) {
 
 /** Opens the browser, drawing with the processor on a machine without a usable graphics card. `launch` takes extra arguments. */
 export async function openWithWebGl(launch, warn, required = true) {
+  let software = false;
   let browser = await launch([]);
   try {
     let renderer = await webglRenderer(browser);
@@ -268,9 +269,10 @@ export async function openWithWebGl(launch, warn, required = true) {
       if (required) throw new Error(message);
       warn(message);
     } else if (/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(renderer)) {
+      software = true;
       warn('No usable graphics card found: the page is drawn by the processor. The export is slower, and a heavy page may lower its own quality or not finish loading');
     }
-    return browser;
+    return { browser, software };
   } catch (err) {
     await browser.close();
     throw err;
@@ -365,7 +367,8 @@ export async function exportThreeToT2U({
         return start();
       }
     };
-    browser = await openWithWebGl(launch, warn, !unsafeWebGpu);
+    const opened = await openWithWebGl(launch, warn, !unsafeWebGpu);
+    browser = opened.browser;
 
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
@@ -420,6 +423,7 @@ export async function exportThreeToT2U({
       });
     }
 
+    if (opened.software) await context.addInitScript(() => { window.__T2U_SLOW__ = true; });
     const page = await context.newPage();
     const consoleErrors = [];
     page.on('pageerror', (err) => {
@@ -552,9 +556,28 @@ export async function exportThreeToT2U({
       // performance.now() then sees time run backwards, and some wait as long again before they draw
       const plainFrame = window.requestAnimationFrame.bind(window);
       let tick = 0, tickAt = -1;
+      // Drawn by the processor, a page that never stops leaves no time for the export: it gets a few frames a second,
+      // then none while the scene is read
+      const slowFrames = new Map();
+      let slowIds = 1e9, slowTimer = 0;
+      const slowFrame = (callback) => {
+        slowFrames.set(++slowIds, callback);
+        slowTimer ||= setTimeout(() => plainFrame((now) => {
+          slowTimer = 0;
+          if (window.__T2U_PAUSED__) return;
+          const due = [...slowFrames];
+          slowFrames.clear();
+          for (const [, run] of due) {
+            try { run(now); } catch (err) { reportError(err); }
+          }
+        }), 150);
+        return slowIds;
+      };
+      const plainCancel = window.cancelAnimationFrame.bind(window);
+      window.cancelAnimationFrame = (id) => { if (!slowFrames.delete(id)) plainCancel(id); };
       window.requestAnimationFrame = (callback) => {
         const asked = performance.now();
-        return plainFrame((now) => {
+        return (window.__T2U_SLOW__ ? slowFrame : plainFrame)((now) => {
           if (now !== tickAt) {
             tick++;
             tickAt = now;
@@ -830,9 +853,11 @@ export async function exportThreeToT2U({
       }
     }
 
+    await page.evaluate(() => { window.__T2U_PAUSED__ = true; });
+
     // Inject our probe module and execute extraction
     await page.addScriptTag({ type: 'module', url: `${server.baseUrl}/__t2u__/probe.js` });
-    await page.waitForFunction(() => typeof window.__T2U_EXTRACT__ === 'function', undefined, { timeout: 15000 });
+    await page.waitForFunction(() => typeof window.__T2U_EXTRACT__ === 'function', undefined, { timeout: 60000, polling: 100 });
 
     if (await page.evaluate(() => Boolean(window.__T2U_CONTEXT_LOST__))) {
       warn('The browser lost its graphics card during the export (often: out of video memory). Pictures may be missing: close other 3D programs or lower the page\'s own graphics setting (--query).');
@@ -953,6 +978,10 @@ export async function exportThreeToT2U({
         await safeWriteInside(absOut, blob.file, await take(blob.data), BIN_EXTS);
       }
     }
+
+    // The rest does not need the page, which would go on drawing
+    await browser.close();
+    browser = null;
 
     // Write extracted GLSL shaders & compile deterministically to Unity URP ShaderLab
     const shaderSourcesByFile = new Map();

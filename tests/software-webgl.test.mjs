@@ -10,12 +10,13 @@ const start = (args) => chromium.launch({ headless: true, executablePath, args, 
 test('without a usable graphics card, the page is drawn by the processor and the export says so', async () => {
   const warnings = [];
   const launches = [];
-  const browser = await openWithWebGl((extra) => {
+  const { browser, software } = await openWithWebGl((extra) => {
     launches.push(extra);
     return start(extra.length ? ['--use-gl=angle', ...extra] : NO_WEBGL);
   }, (w) => warnings.push(w));
   try {
     assert.equal(launches.length, 2);
+    assert.ok(software);
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /No usable graphics card/);
     const page = await browser.newPage();
@@ -35,7 +36,7 @@ test('without a usable graphics card, the page is drawn by the processor and the
 
 test('the second way to draw without a card is tried when the first one fails', { skip: process.platform !== 'win32' && 'only Windows has two' }, async () => {
   const launches = [];
-  const browser = await openWithWebGl((extra) => {
+  const { browser } = await openWithWebGl((extra) => {
     launches.push(extra);
     return start(extra.some((a) => a.includes('swiftshader')) ? ['--use-gl=angle', ...extra] : NO_WEBGL);
   }, () => {});
