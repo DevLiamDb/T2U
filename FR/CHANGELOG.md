@@ -26,7 +26,7 @@ Toutes les évolutions notables de **T2U (Three.js vers Unity 6 URP)** sont docu
 ---
 -->
 
-## [2.0.0] - 2026-12-26
+## [2.0.0] - 2026-12-30
 
 ### ✨ Ajouté
 
@@ -154,7 +154,7 @@ Toutes les évolutions notables de **T2U (Three.js vers Unity 6 URP)** sont docu
 - **Page changelog** sur le site, en pied de page dans Ressources.
 - **Téléchargements sur le comparateur** : un projet avec son film, son film seul, ou toutes les images. Le `.zip` a un dossier par projet, avec `threejs/` et `unity/` dedans, et se crée dans le navigateur du visiteur.
 - **Page Comparateur** : les maps et les vues se choisissent par vignettes, les cartes répétées et la deuxième copie de la vidéo ont disparu, et le tableau des chiffres se lit en fiches sur téléphone.
-- **Comparateur** : nouvelles images et nouveaux films de Small Magic, Sketchbook, racing-game et Master Torture faits avec cette version, plus un septième monde, Swingverse. Chacun donne son écart mesuré avec la page et ce qui diffère encore. Chaque monde s'ouvre sur une image de la map dans l'éditeur Unity.
+- **Comparateur** : nouvelles images et nouveaux films de Small Magic, Sketchbook, racing-game et Master Torture faits avec cette version, plus trois autres mondes : Swingverse, Ocean Drive et Jungle Trail. Chacun donne son écart mesuré avec la page et ce qui diffère encore. Chaque monde s'ouvre sur une image de la map dans l'éditeur Unity.
 - **Fond vide** : là où la page ne dessine rien, Unity montre la couleur que montre le navigateur (noir pour un canevas opaque, la couleur de la page derrière un canevas transparent) au lieu de son bleu nuit par défaut.
 
 ### 🔧 Modifié
@@ -162,7 +162,7 @@ Toutes les évolutions notables de **T2U (Three.js vers Unity 6 URP)** sont docu
 - **Les versions de Three.js** sont données aussi : testé de `r113` à `r186`, en WebGL seulement.
 - **Les versions de Unity** sont données précisément dans la [matrice de compatibilité](../docs/COMPATIBILITY.md#unity-versions) : testé sur `6000.3.31f1` (LTS) et `6000.6.11f1`, minimum `6000.0`. Les shaders générés reconnaissent aussi le nom que `6000.0` donne au Forward+, pour ne pas y perdre les soleils supplémentaires (non testé dans cette version).
 - **`export`** compile chaque shader généré avec FXC s'il est installé, et sort avec le code `1` si l'un échoue. Le bundle est quand même écrit. `--no-shader-check` désactive ce contrôle.
-- **`export` refuse un dossier** qui contient autre chose qu'un export précédent de la même page. `--force` passe outre. Dans Unity, une map venant d'une autre page est importée à côté de la première au lieu de la remplacer.
+- **`export` refuse un fichier ou un dossier** qui contient autre chose qu'un export précédent de la même page. `--force` passe outre. Dans Unity, une map venant d'une autre page est importée à côté de la première au lieu de la remplacer.
 - Le paquet Unity n'installe plus l'Input System, qu'il n'utilisait pas.
 - **`verify`** utilise FXC par défaut s'il est installé, et indique quand les shaders n'ont pas été compilés.
 - **Mets à jour le paquet Unity en même temps que T2U** : un ancien paquet n'ouvre que les dossiers, pas le fichier `.t2u` unique.
@@ -173,6 +173,7 @@ Toutes les évolutions notables de **T2U (Three.js vers Unity 6 URP)** sont docu
 
 - La page exportée tourne dans le bac à sable du navigateur et ne peut joindre ni Internet ni le réseau local, WebRTC compris, sans `--allow-network`.
 - Un `#include` caché derrière des commentaires ou des retours à la ligne est retiré des shaders, et refusé par `verify` et par Unity.
+- Unity et `verify` refusent un fichier `.t2u` abîmé, ou qui écrirait hors de son propre dossier.
 - Unity ne copie que les fichiers nommés par le manifeste, et refuse un `.glb` qui pointe vers des fichiers hors du bundle.
 - Le serveur local refuse les fichiers cachés comme `.env`, et un export s'arrête à 50 000 fichiers ou 8 Go.
 
