@@ -48,5 +48,6 @@ jobs:
         shell: bash
         run: node -e "import('./src/qa/watchdog.mjs').then((w) => { if (!w.findLocalFxc() || !w.findLocalDxc()) { console.error('FXC/DXC not found'); process.exit(1); } })"
 
+      # No graphics card there: the processor draws every page, so fewer at a time
       - name: Run tests with real shader compilers
-        run: npm test
+        run: node --test --test-concurrency=2 tests/*.test.mjs

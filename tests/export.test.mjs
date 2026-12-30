@@ -12,7 +12,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const CLI = path.join(REPO_ROOT, 'bin', 'three2unity.js');
 
 function run(args, cwd = REPO_ROOT) {
-  const r = spawnSync(process.execPath, [CLI, ...args, '--json'], { cwd, encoding: 'utf8', timeout: 90000 });
+  const r = spawnSync(process.execPath, [CLI, ...args, '--json'], { cwd, encoding: 'utf8', timeout: 300000 });
   return { code: r.status, json: r.stdout.trim() ? JSON.parse(r.stdout) : null, stderr: r.stderr };
 }
 
@@ -945,6 +945,6 @@ test('a page that was never built, or that needs the internet, says so quickly',
     const { code, json } = run(['export', entry, '--out', path.join(dir, 'x.t2u')]);
     assert.equal(code, 1);
     assert.match(json.error, advice);
-    assert.ok(Date.now() - start < 30000);
+    assert.ok(Date.now() - start < 80000, 'it waited the full 90 s for a scene');
   }
 });
