@@ -70,7 +70,7 @@ Read the last lines: they say where the map is, and what could not be kept.
 
 1. Open the scene that will receive the map.
 2. Open **Tools → Three2Unity → Import .t2u Map**.
-3. Click **Browse...** and choose the folder `T2U/dist/my-map.t2u`.
+3. Click **Browse...** and choose the file `T2U/dist/my-map.t2u`, or drop it on the window. It is the only file Unity needs.
 4. Click **Import Map into Scene**.
 
 ### 5. Check it
@@ -102,7 +102,7 @@ Do not change my Three.js project. When you are done, tell me what T2U could not
 Once the map is there, ask for the game:
 
 ```text
-Read ai-handoff.md in the .t2u folder, then write the C# for [what the player does].
+Read Assets/Three2UnityImports/<map>/ai-handoff.md, then write the C# for [what the player does].
 ```
 
 T2U sends nothing online. Your assistant may send what it reads to its provider: check its settings if your project is private.
@@ -111,8 +111,8 @@ T2U sends nothing online. Your assistant may send what it reads to its provider:
 
 ## Good habits
 
-- **Always give the same `--out` folder** for the same map. This is how Unity recognizes the objects.
-- **Make your changes in Unity, not in the `.t2u` folder.** They survive the next import. [What is kept](HOW_IT_WORKS.md#changing-the-map-then-importing-it-again)
+- **Always give the same `--out`** for the same map. This is how Unity recognizes the objects.
+- **Make your changes in Unity, not in the `.t2u` file.** They survive the next import. [What is kept](HOW_IT_WORKS.md#changing-the-map-then-importing-it-again)
 - **Many lamps?** Set the URP renderer to **Forward+**.
 - **Several scenes in the page?** Tell T2U which one with the [manual hook](../README.md#export).
 - **The game stays yours to write.** T2U brings the environment, not the JavaScript gameplay, menus or sounds.

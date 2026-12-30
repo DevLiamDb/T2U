@@ -84,7 +84,7 @@ function exportPage(t, html, beacon) {
   const page = path.join(dir, 'index.html');
   const out = path.join(dir, 'map.t2u');
   fs.writeFileSync(page, html);
-  const r = spawnSync(process.execPath, [path.join(REPO_ROOT, 'bin/three2unity.js'), 'export', page, '--out', out], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300000 });
+  const r = spawnSync(process.execPath, [path.join(REPO_ROOT, 'bin/three2unity.js'), 'export', page, '--out', out, '--folder'], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const tour = JSON.parse(fs.readFileSync(path.join(out, 'tour/tour.json'), 'utf8'));
   assert.equal(tour.views.length, 21);

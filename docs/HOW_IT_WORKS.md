@@ -37,7 +37,7 @@ flowchart LR
    T2U starts an isolated local server on `127.0.0.1`, loads your scene in headless Chrome/Edge, and lets Three.js build the entire world (including procedurally generated geometry). It waits until the page has finished sending data to the graphics card. T2U then reads the live scene graph: geometry (`scene.glb`), materials, GLSL shaders, raw GPU textures, GPU instances, lights, camera, animations, and colliders.
 
 2. **Deterministic Shader Compilation (`compile-urp.js`)**  
-   Without any AI or external server, T2U statically compiles every WebGL1, GLSL3, or `onBeforeCompile` shader into Unity 6 URP `.shader` HLSL files, deduplicates identical shaders so Unity compiles fast, and packages everything into a self-contained **`.t2u`** folder.
+   Without any AI or external server, T2U statically compiles every WebGL1, GLSL3, or `onBeforeCompile` shader into Unity 6 URP `.shader` HLSL files, deduplicates identical shaders so Unity compiles fast, and packages everything into one self-contained **`.t2u`** file.
 
 3. **Native Reconstruction in Unity 6 (`T2UMapImporter.cs` + `glTFast`)**  
    Inside Unity 6 URP (*Tools → Three2Unity → Import .t2u Map*), T2U delegates standard glTF 2.0 binary loading to `glTFast`, then handles everything glTF cannot: Right-Handed → Left-Handed conversion, custom URP shaders, special textures, GPU instancing, Forward+ lights, Skybox/HDRI, tone mapping and (if used) bloom, and colliders.
@@ -117,7 +117,7 @@ An invisible mesh keeps its collider when it is a trigger zone, or when you aske
 
 ### Changing the Map, Then Importing It Again
 
-The map in the scene is an instance of `Assets/Three2UnityImports/<map>/<map>.prefab`, which is yours. It stands on `T2U_Base.prefab`, which each import writes again. Export to the same `.t2u` folder as before: the previous export is where the names come from, so that each object keeps its own. Export to another folder and the numbering starts over: a change may then land on the wrong object.
+The map in the scene is an instance of `Assets/Three2UnityImports/<map>/<map>.prefab`, which is yours. It stands on `T2U_Base.prefab`, which each import writes again. Export to the same `.t2u` as before: the previous export is where the names come from, so that each object keeps its own. Export under another name and the numbering starts over: a change may then land on the wrong object.
 
 | What you changed | At the next import |
 |---|---|

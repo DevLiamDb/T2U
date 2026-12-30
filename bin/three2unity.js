@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exportToFile, withBundleFolder } from '../src/extractor/bundle-file.js';
 import { exportThreeToT2U } from '../src/extractor/extract.js';
 import { findPage } from '../src/extractor/find-page.js';
 import { startStaticServer } from '../src/extractor/static-server.js';
@@ -20,7 +21,7 @@ const REPO_ROOT = path.resolve(__cliDir, '..');
 const BOOLEAN_FLAGS = new Set([
   'json', 'allow-network', 'unsafe-webgpu', 'help',
   'no-shader-check', 'fxc', 'no-fxc', 'dxc',
-  'click-start', 'with-three', 'force', 'build',
+  'click-start', 'with-three', 'force', 'build', 'folder',
 ]);
 
 function parseArgs(argv) {
@@ -58,29 +59,30 @@ function printHelp() {
 three2unity v2.0.0 — Deterministic Three.js → Unity 6 URP Compiler (0 AI tokens)
 
 Commands:
-  three2unity export <folder|page.html|scene.js> [options]   Export a Three.js scene into a .t2u Unity bundle
+  three2unity export <folder|page.html|scene.js> [options]   Export a Three.js scene into one .t2u file for Unity
   three2unity export http://localhost:<port>/     Same, for a page that needs its own server running
-  three2unity verify <dir.t2u> [--fxc|--no-fxc] [--dxc] [--json]   Deep binary + schema + HLSL X-Ray check of a .t2u bundle
+  three2unity verify <map.t2u> [--fxc|--no-fxc] [--dxc] [--json]   Deep binary + schema + HLSL X-Ray check of a .t2u bundle
   three2unity doctor [--json]                             Verify local runtime (Node, Chromium/Edge, Draco, FXC, DXC)
-  three2unity scan <folder> [--bundle <dir.t2u>] [--json]   Compare Three.js vs Unity renders & generate heatmap report
+  three2unity scan <folder> [--bundle <map.t2u>] [--json]   Compare Three.js vs Unity renders & generate heatmap report
   three2unity serve <dir> [--port <port>] [--with-three]    Serve a local directory strictly on 127.0.0.1
 
 Export options:
   --build                Run the project's own "npm run build" first (and "npm install" when needed)
-  --out <dir.t2u>        Output bundle folder (default: ./dist/<name>.t2u)
+  --out <map.t2u>        Output file (default: ./dist/<name>.t2u)
+  --folder               Write a folder instead of one file
   --wait <ms>            Extra settle wait after scene hook (default: 600, max: 60000)
   --browser-path <exe>   Explicit Chrome/Edge executable path (alias: --chrome)
   --query <qs>           Optional query string appended to entry URL
   --click-start          Click canvas center & press Enter to dismiss 3D/HTML "Start" screens
   --allow-network        Allow outbound CDN requests (off by default; Draco/Basis work offline)
-  --force                Write into a folder that holds something else than an earlier export of this page
+  --force                Replace something else than an earlier export of this page
   --unsafe-webgpu        Turn on the browser's experimental WebGPU (T2U itself only converts WebGL)
   --no-shader-check      Skip compiling the generated shaders with FXC
   --json                 Emit pure machine-readable JSON on stdout (ideal for AI agents & CI)
 
 Other options:
   --fxc, --dxc           (verify) Fail when that compiler is not installed (Windows SDK) instead of skipping it
-  --bundle <dir.t2u>     (scan) Also run the checks of verify on this bundle
+  --bundle <map.t2u>     (scan) Also run the checks of verify on this bundle
   --with-three           (serve) Also serve T2U's own copy of three.js under /node_modules/three/
 
 Exit codes:
@@ -181,8 +183,8 @@ async function main() {
   if (command === 'verify') {
     const target = positional[0];
     if (!target) {
-      if (asJson) console.log(JSON.stringify({ ok: false, error: 'Missing <dir.t2u> argument' }));
-      else console.error('Error: missing <dir.t2u> argument. Example: three2unity verify ./dist/coastal-town.t2u');
+      if (asJson) console.log(JSON.stringify({ ok: false, error: 'Missing <map.t2u> argument' }));
+      else console.error('Error: missing <map.t2u> argument. Example: three2unity verify ./dist/coastal-town.t2u');
       process.exit(2);
     }
     const absBundle = path.resolve(target);
@@ -199,7 +201,7 @@ async function main() {
     const useFxc = !flags['no-fxc'] && Boolean(findLocalFxc());
     const useDxc = Boolean(flags.dxc && findLocalDxc());
     const shadersCompiled = useFxc || useDxc;
-    const xray = await auditBundleXRay(absBundle, { useFxc, useDxc, repoRoot: REPO_ROOT });
+    const xray = await withBundleFolder(absBundle, (dir) => auditBundleXRay(dir, { useFxc, useDxc, repoRoot: REPO_ROOT }));
     const ok = Boolean(xray.audited && (xray.issues?.length ?? 0) === 0);
     if (asJson) {
       console.log(JSON.stringify({
@@ -247,7 +249,11 @@ async function main() {
     const found = isUrl ? { page: entry } : findPage(entry, { build: Boolean(flags.build) });
     if (found.note) log(`[three2unity] ${found.note}`);
     const baseName = isUrl ? new URL(entry).host.replace(/[^\w.-]+/g, '-') : projectName(path.dirname(found.page));
-    const outDir = flags.out || path.join('dist', `${baseName}.t2u`);
+    const out = flags.out || path.join('dist', `${baseName}.t2u`);
+    // An export that is already a folder stays one: Unity projects and scripts may point into it
+    const oldFolder = fs.existsSync(out) && fs.statSync(out).isDirectory();
+    const asFolder = Boolean(flags.folder) || oldFolder || !/\.t2u$/i.test(out);
+    if (flags.folder && fs.existsSync(out) && !oldFolder) throw new Error(`"${out}" is a file. Choose another --out for the folder.`);
     const waitMs = flags.wait !== undefined ? Number(flags.wait) : 600;
     if (!Number.isFinite(waitMs) || waitMs < 0 || waitMs > 60000) {
       if (asJson) console.log(JSON.stringify({ ok: false, error: '--wait must be between 0 and 60000 ms' }));
@@ -255,10 +261,11 @@ async function main() {
       process.exit(2);
     }
 
-    log(`[three2unity] Exporting ${isUrl ? entry : path.relative('', found.page)} → ${outDir} ...`);
-    const result = await exportThreeToT2U({
+    log(`[three2unity] Exporting ${isUrl ? entry : path.relative('', found.page)} → ${out} ...`);
+    if (oldFolder && !flags.folder) log('[three2unity] The last export is a folder, so this one is too: objects keep the names it gave them. For a single file, change --out, but only if you changed nothing in Unity: names start over.');
+    const result = await (asFolder ? exportThreeToT2U : exportToFile)({
       entryPath: found.page,
-      outDir,
+      [asFolder ? 'outDir' : 'outFile']: out,
       waitMs,
       query: flags.query || '',
       browserPath: flags['browser-path'] || flags.chrome || null,
@@ -271,15 +278,17 @@ async function main() {
 
     const s = result.manifest.stats;
     const sr = result.shaderReport;
+    const written = result.outFile ?? result.outDir;
     if (sr.failed.length > 0) process.exitCode = 1;
     if (asJson) {
       console.log(JSON.stringify({
         ok: sr.failed.length === 0,
         command: 'export',
+        out: written,
         outDir: result.outDir,
         stats: s,
         shaders: sr,
-        files: {
+        files: result.outDir && {
           manifest: path.join(result.outDir, 'manifest.json'),
           sceneGlb: path.join(result.outDir, 'scene.glb'),
           handoff: path.join(result.outDir, 'ai-handoff.md'),
@@ -287,13 +296,13 @@ async function main() {
         },
         warnings: result.manifest.warnings,
         consoleErrors: result.consoleErrors,
-        nextStep: `Import "${result.outDir}" in Unity 6 via Tools > Three2Unity > Import .t2u Map`,
+        nextStep: `Import "${written}" in Unity 6 via Tools > Three2Unity > Import .t2u Map`,
       }, null, 2));
       return;
     }
 
     console.log(sr.failed.length ? `[three2unity] Export written, but ${sr.failed.length} shader(s) will not compile in Unity` : '[three2unity] Export complete!');
-    console.log(`  Output:          ${result.outDir}`);
+    console.log(`  Output:          ${written}`);
     console.log(`  Meshes:          ${s.meshCount} static/dynamic`);
     console.log(`  InstancedMeshes: ${s.instancedMeshCount} groups (${s.totalInstanceCount} instances)`);
     console.log(`  Colliders:       ${s.colliderCount}`);
@@ -312,7 +321,7 @@ async function main() {
     if (result.consoleErrors.length > 0) {
       console.warn(`  Page errors:     ${result.consoleErrors.join('; ')}`);
     }
-    console.log('\n  Next, in Unity:  Tools > Three2Unity > Import .t2u Map, and choose the output folder above');
+    console.log('\n  Next, in Unity:  Tools > Three2Unity > Import .t2u Map, and choose the output above');
     return;
   }
 
@@ -323,11 +332,13 @@ async function main() {
       else console.error('Error: missing <map-name> (e.g. ./T2U_Drone/coastal-town).');
       process.exit(2);
     }
-    const { report, htmlPath, jsonPath } = await runVisualAutoScan({
+    const scan = (bundleDir) => runVisualAutoScan({
       // Either a name in image-reference/, or the folder the Unity drone wrote
       ...(/[\\/]/.test(mapName) ? { mapName: path.basename(mapName), refRoot: path.dirname(mapName) } : { mapName }),
-      bundleDir: flags.bundle || null,
+      bundleDir,
     });
+    const usual = path.join('dist', `${path.basename(mapName)}.t2u`);
+    const { report, htmlPath, jsonPath } = await (flags.bundle || fs.statSync(usual, { throwIfNoEntry: false })?.isFile() ? withBundleFolder(flags.bundle || usual, scan) : scan(null));
     const hasCriticalAlarm = (report.views || []).some((v) => (v.alarms || []).some((a) => a.severity === 'CRITICAL'));
     const hasXRayIssues = (report.bundleXRay?.issues?.length ?? 0) > 0;
     const ok = report.viewsScanned > 0 && report.missingUnityViews.length === 0 && report.totalMagentaPixels === 0 && !hasCriticalAlarm && !hasXRayIssues;

@@ -14,6 +14,7 @@ All notable changes to **T2U (Three.js to Unity 6 URP)** are documented in this 
 
 ### ✨ Added
 
+- **A map is one `.t2u` file**: choose it in Unity or drop it on the import window, nothing else is needed. Folders from earlier exports still import, and `--folder` still writes one.
 - **Every material can be changed in Unity.** Standard materials used to stay locked inside the `.glb`. Each now has its own file in `Materials/`, and identical ones that the page gave the same name share one.
 - **Readable names**: unnamed objects, groups, materials and pictures are called after their group, material, role or shape instead of `T2U_Mesh_12`, and keep that name from one export to the next.
 - **Importing again keeps your changes**: the map is a prefab updated in place, instead of a second copy next to the first. [What is kept](docs/HOW_IT_WORKS.md#changing-the-map-then-importing-it-again).
@@ -148,6 +149,7 @@ All notable changes to **T2U (Three.js to Unity 6 URP)** are documented in this 
 - **`export` refuses a folder** that holds something else than an earlier export of the same page. `--force` skips the check. In Unity, a map made from another page is imported beside the first one instead of replacing it.
 - The Unity package no longer installs the Input System, which it did not use.
 - **`verify`** uses FXC by default when it is installed, and says so when shaders were not compiled.
+- **Update the Unity package together with T2U**: an older package only opens folders, not the single `.t2u` file.
 - **Existing `.t2u` bundles** should be exported again: the colour fixes need information that old manifests do not have.
 - **CI** runs on `master` too and has a Windows job with FXC and DXC.
 

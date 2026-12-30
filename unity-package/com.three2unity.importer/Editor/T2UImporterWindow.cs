@@ -3,6 +3,8 @@
  * License: T2U Personal & Non-Monetized Use License v1.0 (see LICENSE)
  * Repository: https://github.com/DevLiamDb/T2U
  */
+using System;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -21,24 +23,49 @@ namespace Three2Unity.Editor
             win.minSize = new Vector2(460, 340);
         }
 
+        private static bool IsBundle(string path) => path != null && path.EndsWith(".t2u", StringComparison.OrdinalIgnoreCase);
+
+        private void TakeDroppedBundle()
+        {
+            var e = Event.current;
+            if (e.type != EventType.DragUpdated && e.type != EventType.DragPerform) return;
+            string dropped = Array.Find(DragAndDrop.paths, IsBundle);
+            if (dropped == null) return;
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            if (e.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+                _bundlePath = Path.GetFullPath(dropped);
+                GUI.FocusControl(null);
+            }
+            e.Use();
+        }
+
+        private string StartFolder() => string.IsNullOrWhiteSpace(_bundlePath) ? "" : Path.GetDirectoryName(_bundlePath);
+
+        private void Choose(string path)
+        {
+            if (!string.IsNullOrEmpty(path)) _bundlePath = path;
+        }
+
         private void OnGUI()
         {
+            TakeDroppedBundle();
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
             GUILayout.Label("Three.js → Unity URP Map & Shader Importer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "100% deterministic import (0 AI tokens). Select a `.t2u` folder exported by `three2unity export`.",
+                "100% deterministic import (0 AI tokens). Choose the `.t2u` file that `three2unity export` wrote, or drop it here.",
                 MessageType.Info
             );
 
             EditorGUILayout.Space(6);
             EditorGUILayout.BeginHorizontal();
-            _bundlePath = EditorGUILayout.TextField("Bundle (.t2u) Folder", _bundlePath);
+            _bundlePath = EditorGUILayout.TextField("Map (.t2u)", _bundlePath);
             if (GUILayout.Button("Browse...", GUILayout.Width(80)))
-            {
-                string chosen = EditorUtility.OpenFolderPanel("Select .t2u Bundle Folder", _bundlePath, "");
-                if (!string.IsNullOrEmpty(chosen)) _bundlePath = chosen;
-            }
+                Choose(EditorUtility.OpenFilePanel("Choose a .t2u file", StartFolder(), "t2u"));
+            if (GUILayout.Button(new GUIContent("Folder...", "For an export made with --folder, or by an older T2U"), GUILayout.Width(70)))
+                Choose(EditorUtility.OpenFolderPanel("Choose a .t2u folder", StartFolder(), ""));
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.Space(8);

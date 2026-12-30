@@ -89,7 +89,7 @@ Vous préférez laisser une IA le faire ? [Collez un message](#ai). Vous débute
 
    Pas de projet sous la main ? `npm run export:demo` exporte un petit exemple. Un projet React ou Vite pas encore compilé demande [`--build`](#export).
 
-4. Dans Unity, ouvrez **`Tools → Three2Unity → Import .t2u Map`**, choisissez le dossier `.t2u` créé dans `dist/`, puis cliquez sur **Import Map into Scene**.
+4. Dans Unity, ouvrez **`Tools → Three2Unity → Import .t2u Map`**, choisissez le fichier `.t2u` créé dans `dist/`, puis cliquez sur **Import Map into Scene**.
 
 <details>
 <summary><b>Tout ce qu'il faut</b></summary>
@@ -163,7 +163,7 @@ N'utilisez `--build` que sur un projet de confiance : il exécute le code de ce 
 - **Elle charge des fichiers venus d'Internet** (Three.js depuis un CDN, par exemple) : ajoutez `--allow-network`. Sinon, le réseau est bloqué.
 - **Ça ne marche pas** : la dernière ligne de l'erreur dit quoi changer.
 
-**Ce qui se passe ensuite.** T2U ouvre la page dans un navigateur invisible, attend que la scène soit dessinée, puis écrit un dossier `.t2u` dans `dist/` : c'est lui que vous importez dans Unity. À la fin, il liste ce qu'il n'a pas pu garder, shaders compris. Pour réexporter une map, donnez le même dossier `--out` : c'est ainsi que les objets gardent leur nom.
+**Ce qui se passe ensuite.** T2U ouvre la page dans un navigateur invisible, attend que la scène soit dessinée, puis écrit un seul fichier `.t2u` dans `dist/` : il contient toute la map, et Unity n'a besoin de rien d'autre. À la fin, il liste ce qu'il n'a pas pu garder, shaders compris. Pour réexporter une map, donnez le même `--out` : c'est ainsi que les objets gardent leur nom.
 
 <details>
 <summary><b>Plusieurs scènes, ou animations absentes : le hook manuel</b></summary>
@@ -370,6 +370,7 @@ T2U/
 │   └── three2unity.js              ← Point d'entrée CLI (export, verify, doctor, scan, serve)
 ├── src/
 │   ├── extractor/
+│   │   ├── bundle-file.js          ← Range une map dans un seul fichier `.t2u`, et l'ouvre
 │   │   ├── extract.js              ← Lanceur Chromium headless + Auto-Hook __THREE_DEVTOOLS__
 │   │   ├── browser-probe.js        ← Extraction scène, Points/Lines/Sprites, Animations, HDRI & GLTF
 │   │   ├── page-tour.js            ← Photos de la page pour le drone
@@ -405,7 +406,7 @@ T2U laisse des signatures techniques déterministes dans les bundles exportés, 
 
 | Où vérifier | Signatures techniques T2U |
 |---|---|
-| **Bundle `.t2u`** | `manifest.json` (`generator: "T2U v2.0.0 ..."`, `license`), `scene.glb` (métadonnée glTF 2.0 `asset.generator`), textures binaires `.t2utex`, flux d'attributs `.attrs.bin` et `ai-handoff.md`. |
+| **Bundle `.t2u`** | Un seul fichier (un `.zip`) qui contient `manifest.json` (`generator: "T2U v2.0.0 ..."`, `license`), `scene.glb` (métadonnée glTF 2.0 `asset.generator`), textures binaires `.t2utex`, flux d'attributs `.attrs.bin` et `ai-handoff.md`. |
 | **Projet Unity Éditeur** | Package `com.three2unity.importer` dans `Packages/manifest.json`, dossier `Assets/Three2UnityImports/`, shaders `Shader "Three2Unity/..."` débutant par `// Generated deterministically by T2U v2.0.0` et helpers HLSL internes (`t2u_out`, `t2u_mod`, `t2u_urpPbr`, `_t2u_uv`, `t2u_shadowSample`). |
 | **Build Unity compilé (`.exe`, WebGL, APK…)** | Noms des shaders compilés (`Three2Unity/...`) conservés dans `sharedassets` / asset bundles Unity, ainsi que les composants runtime de l'assembly `Three2Unity.Runtime` (`T2UMapRegistry`, `T2UInstancedProcedural`, `T2UShaderGlobals`, `T2UTriggerZone`). |
 

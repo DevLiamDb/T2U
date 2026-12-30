@@ -73,7 +73,7 @@ test('the export names what the page did not, the same way twice', (t) => {
   fs.mkdirSync(path.join(dir, 'page'));
   const read = (first) => {
     fs.writeFileSync(path.join(dir, 'page', 'index.html'), page(first));
-    const r = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'three2unity.js'), 'export', path.join(dir, 'page', 'index.html'), '--out', path.join(dir, 'a.t2u'), '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'three2unity.js'), 'export', path.join(dir, 'page', 'index.html'), '--out', path.join(dir, 'a.t2u'), '--folder', '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
     assert.equal(r.status, 0, r.stderr);
     const m = JSON.parse(fs.readFileSync(path.join(dir, 'a.t2u', 'manifest.json'), 'utf8'));
     const glb = fs.readFileSync(path.join(dir, 'a.t2u', 'scene.glb'));

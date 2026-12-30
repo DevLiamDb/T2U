@@ -12,7 +12,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const CLI = path.join(REPO_ROOT, 'bin', 'three2unity.js');
 
 function run(args, cwd = REPO_ROOT) {
-  const r = spawnSync(process.execPath, [CLI, ...args, '--json'], { cwd, encoding: 'utf8', timeout: 300000 });
+  const r = spawnSync(process.execPath, [CLI, ...args, ...(args[0] === 'export' ? ['--folder'] : []), '--json'], { cwd, encoding: 'utf8', timeout: 300000 });
   return { code: r.status, json: r.stdout.trim() ? JSON.parse(r.stdout) : null, stderr: r.stderr };
 }
 

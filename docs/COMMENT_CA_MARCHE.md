@@ -37,7 +37,7 @@ flowchart LR
    T2U démarre un serveur local isolé sur `127.0.0.1`, ouvre la scène dans Chromium/Edge invisible, et laisse Three.js construire toute la map (y compris ce qui est généré par du code procédural). T2U attend que la page ait fini d'envoyer ses données à la carte graphique, puis lit l'arbre 3D vivant : géométrie (`scene.glb`), matériaux, shaders GLSL, textures brutes, instances GPU, lumières, caméra, animations et boîtes de collision.
 
 2. **Compilation déterministe (`compile-urp.js`)**  
-   Sans appeler aucune IA ni aucun serveur externe, T2U traduit statiquement chaque shader WebGL1, GLSL3 ou `onBeforeCompile` en vrai fichier `.shader` Unity 6 URP, fusionne les shaders identiques pour accélérer Unity, et rassemble le tout dans un dossier autonome **`.t2u`**.
+   Sans appeler aucune IA ni aucun serveur externe, T2U traduit statiquement chaque shader WebGL1, GLSL3 ou `onBeforeCompile` en vrai fichier `.shader` Unity 6 URP, fusionne les shaders identiques pour accélérer Unity, et rassemble le tout dans un seul fichier autonome **`.t2u`**.
 
 3. **Reconstruction native dans Unity 6 (`T2UMapImporter.cs` + `glTFast`)**  
    Dans Unity 6 URP (*Tools → Three2Unity → Import .t2u Map*), T2U laisse `glTFast` importer les meshes/hiérarchies, puis prend le relais pour tout ce que le format glTF ne sait pas faire : conversion des repères 3D (Main Droite → Main Gauche), assignation des shaders URP, textures spéciales, instances GPU, éclairage Forward+, Skybox/HDRI, tone mapping, bloom (si utilisé) et colliders.
@@ -126,7 +126,7 @@ Un mesh invisible garde son collider si c'est une zone de déclenchement, ou si 
 
 ### Retoucher la map, puis la réimporter
 
-La map de la scène est une instance de `Assets/Three2UnityImports/<map>/<map>.prefab`, qui est à toi. Elle repose sur `T2U_Base.prefab`, que chaque import réécrit. Exporte dans le même dossier `.t2u` qu'avant : c'est l'export précédent qui donne les noms, pour que chaque objet garde le sien. Dans un autre dossier, la numérotation repart de zéro : une retouche peut alors tomber sur le mauvais objet.
+La map de la scène est une instance de `Assets/Three2UnityImports/<map>/<map>.prefab`, qui est à toi. Elle repose sur `T2U_Base.prefab`, que chaque import réécrit. Exporte vers le même `.t2u` qu'avant : c'est l'export précédent qui donne les noms, pour que chaque objet garde le sien. Sous un autre nom, la numérotation repart de zéro : une retouche peut alors tomber sur le mauvais objet.
 
 | Ce que tu as changé | Au prochain import |
 |---|---|

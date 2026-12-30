@@ -42,7 +42,7 @@ test('zones nobody sees keep their place, click helpers and hidden levels do not
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'index.html'), PAGE);
   const out = path.join(process.env.T2U_KEEP || dir, 'zones.t2u');
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'three2unity.js'), 'export', dir, '--out', out, '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'three2unity.js'), 'export', dir, '--out', out, '--folder', '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
   assert.equal(r.status, 0, r.stderr);
   const { colliders } = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
   const placed = Object.fromEntries(colliders.filter((c) => c.position).map((c) => [c.name, c]));

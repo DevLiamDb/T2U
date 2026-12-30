@@ -70,7 +70,7 @@ Lis les dernières lignes : elles disent où est la map, et ce qui n'a pas pu ê
 
 1. Ouvre la scène qui va recevoir la map.
 2. Ouvre **Tools → Three2Unity → Import .t2u Map**.
-3. Clique sur **Browse...** et choisis le dossier `T2U/dist/ma-map.t2u`.
+3. Clique sur **Browse...** et choisis le fichier `T2U/dist/ma-map.t2u`, ou glisse-le sur la fenêtre. C'est le seul fichier dont Unity a besoin.
 4. Clique sur **Import Map into Scene**.
 
 ### 5. Vérifie-la
@@ -102,7 +102,7 @@ Ne modifie pas mon projet Three.js. À la fin, dis-moi ce que T2U n'a pas pu gar
 Une fois la map en place, demande le jeu :
 
 ```text
-Lis ai-handoff.md dans le dossier .t2u, puis écris le C# pour [ce que fait le joueur].
+Lis Assets/Three2UnityImports/<map>/ai-handoff.md, puis écris le C# pour [ce que fait le joueur].
 ```
 
 T2U n'envoie rien en ligne. Ton assistant, lui, peut envoyer ce qu'il lit à son fournisseur : regarde ses réglages si ton projet est privé.
@@ -111,8 +111,8 @@ T2U n'envoie rien en ligne. Ton assistant, lui, peut envoyer ce qu'il lit à son
 
 ## Les bonnes habitudes
 
-- **Donne toujours le même dossier `--out`** pour une même map. C'est ainsi qu'Unity reconnaît les objets.
-- **Fais tes retouches dans Unity, pas dans le dossier `.t2u`.** Elles restent après le prochain import. [Ce qui est gardé](../docs/COMMENT_CA_MARCHE.md#retoucher-la-map-puis-la-réimporter)
+- **Donne toujours le même `--out`** pour une même map. C'est ainsi qu'Unity reconnaît les objets.
+- **Fais tes retouches dans Unity, pas dans le fichier `.t2u`.** Elles restent après le prochain import. [Ce qui est gardé](../docs/COMMENT_CA_MARCHE.md#retoucher-la-map-puis-la-réimporter)
 - **Beaucoup de lampes ?** Règle le renderer URP sur **Forward+**.
 - **Plusieurs scènes dans la page ?** Indique la bonne avec le [hook manuel](README.md#export).
 - **Le jeu reste à écrire.** T2U apporte l'environnement, pas le gameplay JavaScript, les menus ni les sons.

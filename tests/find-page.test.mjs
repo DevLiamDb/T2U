@@ -30,7 +30,7 @@ function project(t, files) {
   return dir;
 }
 
-const run = (args, cwd) => spawnSync(process.execPath, [CLI, 'export', ...args, '--json'], { cwd, encoding: 'utf8', timeout: 300000 });
+const run = (args, cwd) => spawnSync(process.execPath, [CLI, 'export', ...args, '--folder', '--json'], { cwd, encoding: 'utf8', timeout: 300000 });
 
 test('a folder, a source file or a page leads to the page to open', (t) => {
   const vite = project(t, { 'package.json': '{"scripts":{"build":"vite build"}}', 'index.html': '', 'src/main.ts': '', 'dist/index.html': '' });

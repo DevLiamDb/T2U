@@ -78,7 +78,7 @@ test('late start, own grading pass, GPU relief and custom shadows reach the bund
   const page = path.join(dir, 'index.html');
   const out = path.join(dir, 'painted.t2u');
   fs.writeFileSync(page, PAGE);
-  for (const args of [['export', page, '--out', out], ['verify', out]]) {
+  for (const args of [['export', page, '--out', out, '--folder'], ['verify', out]]) {
     const r = spawnSync(process.execPath, [path.join(REPO_ROOT, 'bin/three2unity.js'), ...args], { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300000 });
     assert.equal(r.status, 0, r.stdout + r.stderr);
   }

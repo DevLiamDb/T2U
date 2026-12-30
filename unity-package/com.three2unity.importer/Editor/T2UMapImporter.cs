@@ -89,7 +89,7 @@ namespace Three2Unity.Editor
             return false;
         }
 
-        private static string ResolveContainedPath(string rootDir, string relPath)
+        internal static string ResolveContainedPath(string rootDir, string relPath)
         {
             if (string.IsNullOrWhiteSpace(rootDir) || string.IsNullOrWhiteSpace(relPath)) return null;
             if (relPath.IndexOf('\0') >= 0 || relPath.IndexOf(':') >= 0) return null;
@@ -137,7 +137,25 @@ namespace Three2Unity.Editor
         /// <summary>What was changed in Unity since the import before, and that the last import left as it was.</summary>
         public static readonly List<string> LastKeptEdits = new List<string>();
 
-        public static GameObject ImportBundle(string bundleFolderPath, T2UImportOptions options = null)
+        public static GameObject ImportBundle(string bundlePath, T2UImportOptions options = null)
+        {
+            if (!File.Exists(bundlePath)) return ImportFolder(bundlePath, options);
+
+            // Unity empties Temp/ when it closes, should this import be interrupted
+            string opened = Path.Combine("Temp", "T2U_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            try
+            {
+                string folder = Path.Combine(opened, Path.GetFileNameWithoutExtension(bundlePath) + ".t2u");
+                T2UBundleFile.Open(bundlePath, folder);
+                return ImportFolder(folder, options);
+            }
+            finally
+            {
+                if (Directory.Exists(opened)) Directory.Delete(opened, true);
+            }
+        }
+
+        private static GameObject ImportFolder(string bundleFolderPath, T2UImportOptions options)
         {
             options ??= new T2UImportOptions();
             LastShaderFailures.Clear();
