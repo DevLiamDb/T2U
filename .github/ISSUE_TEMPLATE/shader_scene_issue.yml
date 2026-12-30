@@ -1,0 +1,56 @@
+name: 🎨 Shader / Scene Visual Issue
+description: Report a GLSL → URP HLSL compilation error, magenta material, or visual mismatch on a Three.js scene.
+title: "[Scene/Shader]: "
+labels: ["shader", "visual"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        T2U fixes shader and visual issues **universally** in the compiler. Providing the minimal GLSL or scene link helps us fix it cleanly for everyone.
+
+  - type: input
+    id: scene_source
+    attributes:
+      label: Three.js Scene / Repository URL (if public)
+      placeholder: https://github.com/user/threejs-scene
+    validations:
+      required: false
+
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Symptom
+      options:
+        - Magenta shader / HLSL compile error in Unity
+        - Missing meshes / geometry / instances
+        - Wrong lighting / shadows / skybox / colors
+        - Missing or flipped texture / UV
+        - Camera / coordinate misalignment
+        - Other visual mismatch
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Visual comparison (Three.js vs Unity 6 URP)
+      description: Describe what looks different. Drag-and-drop screenshots of Three.js (left) and Unity 6 URP (right) directly here!
+    validations:
+      required: true
+
+  - type: textarea
+    id: glsl
+    attributes:
+      label: Failing GLSL snippet or `three2unity verify --fxc --dxc` output
+      description: Paste the relevant GLSL shader or FXC/DXC / Unity Console error message.
+      render: glsl
+    validations:
+      required: false
+
+  - type: input
+    id: versions
+    attributes:
+      label: Three.js & Unity versions
+      placeholder: Three.js r164 · Unity 6000.6.11f1 URP DX12
+    validations:
+      required: true

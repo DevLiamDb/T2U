@@ -1,0 +1,14 @@
+{
+  "name": "Three2Unity.Runtime",
+  "rootNamespace": "Three2Unity",
+  "references": [
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "autoReferenced": true,
+  "versionDefines": []
+}

@@ -1,0 +1,31 @@
+title: "[Showcase]: "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Compiled a cool Three.js scene into Unity 6 URP with T2U? Share a screenshot, or before/after comparison with the community!
+
+  - type: input
+    id: scene_name
+    attributes:
+      label: Scene / Project name
+      placeholder: My Three.js World → Unity 6 URP
+    validations:
+      required: true
+
+  - type: textarea
+    id: visuals
+    attributes:
+      label: Screenshots or video
+      description: Drag-and-drop your Three.js vs Unity 6 URP screenshots here.
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details & notes (optional)
+      description: Mesh count, custom shaders, Three.js version, flags used (`--click-start`, etc.), or what worked best.
+    validations:
+      required: false

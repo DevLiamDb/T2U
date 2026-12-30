@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Ask a Question / Start a Discussion
+    url: https://github.com/DevLiamDb/T2U/discussions
+    about: Ask for help, share ideas, or show off a Three.js world compiled to Unity 6 URP.
+  - name: 🔒 Report a Security Vulnerability (Private)
+    url: https://github.com/DevLiamDb/T2U/security/advisories/new
+    about: Submit a confidential security report privately via GitHub (no email required).

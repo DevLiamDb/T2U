@@ -1,0 +1,32 @@
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Need help exporting a Three.js scene or setting up Unity 6 URP? Share the key context below so we can give you a direct answer.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to achieve, and where are you stuck?
+      placeholder: I'm trying to export a React Three Fiber scene with custom shaders into Unity 6 URP...
+    validations:
+      required: true
+
+  - type: input
+    id: stack
+    attributes:
+      label: Your setup
+      placeholder: Three.js r175 / Vite / Windows 11 / Unity 6 URP
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you already tried (optional)
+      description: Commands, flags, or screenshots that help give context.
+    validations:
+      required: false

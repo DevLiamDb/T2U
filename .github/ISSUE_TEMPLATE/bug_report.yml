@@ -1,0 +1,59 @@
+name: 🐛 Bug Report (CLI / Unity Importer)
+description: Report a crash, CLI error, or Unity 6 URP import issue.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Fill out the fields below so we can reproduce it quickly.
+        *(For shader or visual differences on a specific Three.js scene, use the **Shader / Scene Issue** template instead.)*
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear, concise description of the bug and what you expected to happen instead.
+      placeholder: Running `three2unity export` fails with ...
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command executed
+      description: Exact CLI command and flags you ran.
+      placeholder: node ./bin/three2unity.js export ./index.html --out ./dist/scene.t2u
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Versions used on your machine.
+      value: |
+        - OS: Windows 11
+        - Node.js: v22.x
+        - Three.js: r175
+        - Unity 6 URP: 6000.x
+        - Browser (Chrome / Edge):
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Terminal Output
+      description: Paste relevant terminal or Unity Console logs (auto-formatted as code).
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / Minimal repro
+      description: Public repo URL, minimal HTML snippet, or step-by-step instructions.
+    validations:
+      required: false

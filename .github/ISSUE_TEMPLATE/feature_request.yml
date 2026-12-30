@@ -1,0 +1,29 @@
+name: ✨ Feature Request
+description: Suggest a new Three.js feature, shader capability, or Unity workflow improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the Three.js feature or workflow gap you ran into.
+      placeholder: My Three.js scene uses ... which currently ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would you expect T2U (CLI or Unity Studio) to handle it?
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Example Three.js code or reference link (optional)
+      description: Link to Three.js docs or a small code snippet showing the feature in action.
+    validations:
+      required: false

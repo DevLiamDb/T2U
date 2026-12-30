@@ -1,0 +1,23 @@
+title: "[Idea]: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make T2U faster, simpler, or support a new Three.js / Unity workflow? Pitch it here!
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should T2U be able to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What kind of projects or workflows would benefit from this?
+    validations:
+      required: true

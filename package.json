@@ -1,0 +1,27 @@
+{
+  "name": "three2unity",
+  "version": "2.0.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Deterministic (zero-AI) Three.js to Unity 6 URP compiler & bridge for maps, hitboxes, instanced prefabs, and shaders.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DevLiamDb/T2U.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "three2unity": "./bin/three2unity.js"
+  },
+  "scripts": {
+    "export:demo": "node ./bin/three2unity.js export ./examples/coastal-town/index.html --out ./dist/coastal-town.t2u",
+    "export:torture": "node ./bin/three2unity.js export ./examples/t2u-master-torture/index.html --out ./dist/t2u-master-torture.t2u",
+    "serve:demo": "node ./bin/three2unity.js serve ./examples/coastal-town --with-three",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0",
+    "three": "^0.175.0"
+  }
+}
