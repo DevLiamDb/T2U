@@ -98,6 +98,7 @@ Prefer to let an AI assistant do it? [Paste one message](#ai). New to this? The 
 | Dependency | Purpose | Required |
 |---|---|:-:|
 | **[Node.js 20+](https://nodejs.org/)** | Runs the `three2unity` CLI and shader compiler | Yes |
+| **[Git](https://git-scm.com/downloads)** | Downloads T2U, and lets Unity install the package | Yes |
 | **Chrome or Edge** | Runs the page, invisible, during the export. Must already be installed (`--browser-path` if it is not found) | Yes |
 | **[Playwright](https://playwright.dev/)** (`playwright-core`) | Drives that browser (installed via `npm install`) | Yes |
 | **[Three.js](https://threejs.org/)** `r113` to `r186` | Version used by your page, drawn with WebGL (not WebGPU), see [Three.js versions](docs/COMPATIBILITY.md#threejs-versions) | Yes |

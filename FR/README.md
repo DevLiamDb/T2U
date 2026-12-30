@@ -98,6 +98,7 @@ Vous préférez laisser une IA le faire ? [Collez un message](#ai). Vous débute
 | Dépendance | Rôle | Requis |
 |---|---|:-:|
 | **[Node.js 20+](https://nodejs.org/)** | Exécute la CLI `three2unity` et le compilateur de shaders | Oui |
+| **[Git](https://git-scm.com/downloads)** | Télécharge T2U, et permet à Unity d'installer le package | Oui |
 | **Chrome ou Edge** | Fait tourner la page, sans fenêtre, pendant l'export. Doit déjà être installé (`--browser-path` s'il n'est pas trouvé) | Oui |
 | **[Playwright](https://playwright.dev/)** (`playwright-core`) | Pilote ce navigateur (installé via `npm install`) | Oui |
 | **[Three.js](https://threejs.org/)** `r113` à `r186` | Version utilisée par votre page, en WebGL (pas WebGPU), voir [les versions de Three.js](../docs/COMPATIBILITY.md#threejs-versions) | Oui |

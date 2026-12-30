@@ -72,21 +72,24 @@ public static class ImportT2U
     {
         var args = System.Environment.GetCommandLineArgs();
         string map = args[System.Array.IndexOf(args, "-t2u") + 1];
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        const string path = "Assets/T2UMap.unity";
+        var scene = System.IO.File.Exists(path)
+            ? EditorSceneManager.OpenScene(path)
+            : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         T2UMapImporter.ImportBundle(map);
         foreach (string failure in T2UMapImporter.LastShaderFailures) Debug.LogError(failure);
-        EditorSceneManager.SaveScene(scene, "Assets/T2UMap.unity");
+        EditorSceneManager.SaveScene(scene, path);
     }
 }
 ```
 
-and run it with the Unity version of the project, then delete the script:
+and run it with the Unity version of the project. Afterwards, delete that script and its `.meta`, nothing else:
 
 ```bash
 "<Unity editor>" -batchmode -quit -projectPath "<Unity project>" -executeMethod ImportT2U.Run -t2u "<full path>/<map>.t2u" -logFile import.log
 ```
 
-This writes a new scene, `Assets/T2UMap.unity`: pick another name if it exists. The exit code is `0` when it worked.
+This writes the scene `Assets/T2UMap.unity`. Run it again after a new export: the same scene is updated, and what the user changed in it stays. An exit code of `0` means the import finished, not that every shader worked: look for errors in `import.log`.
 
 **Neither is possible**: ask the user to open *Tools → Three2Unity → Import .t2u Map*, choose the folder and click *Import Map into Scene*.
 
