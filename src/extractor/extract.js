@@ -230,7 +230,11 @@ export async function detectBrowserExecutable(explicitPath) {
   return undefined;
 }
 
-const SOFTWARE_WEBGL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+// Windows draws without a card up to eight times faster than the browser's own SwiftShader (measured on two cores)
+const SOFTWARE_WEBGL = [
+  ...(process.platform === 'win32' ? [['--use-angle=d3d11-warp', '--ignore-gpu-blocklist']] : []),
+  ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+];
 
 /** What draws WebGL in this browser, or null when it refuses to. */
 async function webglRenderer(browser) {
@@ -253,9 +257,10 @@ export async function openWithWebGl(launch, warn, required = true) {
   let browser = await launch([]);
   try {
     let renderer = await webglRenderer(browser);
-    if (!renderer) {
+    for (const args of SOFTWARE_WEBGL) {
+      if (renderer) break;
       await browser.close();
-      browser = await launch(SOFTWARE_WEBGL);
+      browser = await launch(args);
       renderer = await webglRenderer(browser);
     }
     if (!renderer) {

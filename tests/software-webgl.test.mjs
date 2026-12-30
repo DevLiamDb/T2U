@@ -33,6 +33,16 @@ test('without a usable graphics card, the page is drawn by the processor and the
   }
 });
 
+test('the second way to draw without a card is tried when the first one fails', { skip: process.platform !== 'win32' && 'only Windows has two' }, async () => {
+  const launches = [];
+  const browser = await openWithWebGl((extra) => {
+    launches.push(extra);
+    return start(extra.some((a) => a.includes('swiftshader')) ? ['--use-gl=angle', ...extra] : NO_WEBGL);
+  }, () => {});
+  await browser.close();
+  assert.equal(launches.length, 3);
+});
+
 test('a browser that cannot draw 3D at all stops the export with a reason', async () => {
   await assert.rejects(openWithWebGl(() => start(NO_WEBGL), () => {}), /cannot draw 3D \(WebGL\)/);
 });
