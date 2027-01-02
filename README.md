@@ -41,6 +41,8 @@
 
 <img src="assets/hero.gif" width="100%" alt="T2U obsidian prism refracting a beam of light" />
 
+**Not powered by AI.**
+
 *Built by Liam — with the help of AI.*
 
 </div>

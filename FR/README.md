@@ -41,6 +41,8 @@
 
 <img src="../assets/hero.gif" width="100%" alt="Prisme d'obsidienne T2U réfractant un faisceau lumineux" />
 
+**Not powered by AI.**
+
 *Créé par Liam — avec l'aide de l'IA.*
 
 </div>
